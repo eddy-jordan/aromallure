@@ -2,9 +2,11 @@ from django import forms
 from django.contrib import admin
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
+from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import Product, Order, OrderItem, Sale
+from .models import MysteryBox, Order, OrderItem, Product, Sale, money_label
 from .admin_site import aromallure_admin
 from .brands import brand_suggestions
 
@@ -52,10 +54,64 @@ class ProductAdmin(admin.ModelAdmin):
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
                            'image_url', 'image', 'is_active']
 
+    def get_queryset(self, request):
+        # Mystery box prices are edited on their box's own page.
+        return super().get_queryset(request).filter(box__isnull=True)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        # Links to a box price (dashboard low stock, an order's item) go to its box.
+        if str(object_id).isdecimal():
+            box_id = (Product.objects.filter(pk=object_id, box__isnull=False)
+                      .values_list('box_id', flat=True).first())
+            if box_id:
+                return redirect(reverse(f'{self.admin_site.name}:shop_mysterybox_change', args=[box_id]))
+        return super().change_view(request, object_id, form_url, extra_context)
+
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name == 'brand':
             kwargs['widget'] = BrandSuggestInput(attrs={'class': 'vTextField', 'maxlength': 100})
         return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
+class BoxPriceFormSet(forms.BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        seen = set()
+        for form in self.forms:
+            data = getattr(form, 'cleaned_data', None)
+            if not data or data.get('DELETE') or data.get('price') is None:
+                continue
+            if data['price'] <= 0:
+                raise forms.ValidationError('Each box price must be more than 0.')
+            if data['price'] in seen:
+                raise forms.ValidationError(
+                    f"GH₵{money_label(data['price'])} is listed twice. Keep one row for each price.")
+            seen.add(data['price'])
+
+
+class BoxPriceInline(admin.TabularInline):
+    model               = Product
+    formset             = BoxPriceFormSet
+    fields              = ['price', 'sale_price', 'stock']
+    ordering            = ['price']
+    extra               = 0
+    verbose_name        = 'box price'
+    verbose_name_plural = 'Box prices (GH₵) and how many of each are in stock'
+
+
+class MysteryBoxAdmin(admin.ModelAdmin):
+    list_display = ['name', 'is_active', 'prices', 'boxes_in_stock']
+    fields       = ['name', 'slug', 'description', 'image_url', 'is_active']
+    prepopulated_fields = {'slug': ('name',)}
+    inlines      = [BoxPriceInline]
+
+    @admin.display(description='Prices')
+    def prices(self, obj):
+        return obj.options.count()
+
+    @admin.display(description='Boxes in stock')
+    def boxes_in_stock(self, obj):
+        return sum(o.stock for o in obj.options.all())
 
 
 class SaleAdmin(admin.ModelAdmin):
@@ -98,6 +154,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 aromallure_admin.register(Sale, SaleAdmin)
 aromallure_admin.register(Product, ProductAdmin)
+aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
 aromallure_admin.register(Order, OrderAdmin)
 aromallure_admin.register(User, UserAdmin)
 aromallure_admin.register(Group, GroupAdmin)

@@ -5,11 +5,12 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.http import Http404
+from .boxes import box_cards, box_summary
 from .brands import brand_groups
 from .catalog import CATALOG_PARAMS, catalog_context
-from .sharing import brand_share, product_share
+from .sharing import box_share, brand_share, product_share
 from .forms import SignUpForm, CheckoutForm
-from .models import Product, Order, OrderItem
+from .models import MysteryBox, Product, Order, OrderItem
 from .cart import Cart
 from .emails import send_order_confirmation_email
 
@@ -38,7 +39,7 @@ def product_list_view(request):
     from django.db.models import Q
 
     query    = request.GET.get('q', '').strip()
-    products_qs = Product.objects.filter(is_active=True)
+    products_qs = Product.objects.filter(is_active=True, box__isnull=True)
 
     if query:
         products_qs = products_qs.filter(
@@ -56,6 +57,9 @@ def product_list_view(request):
         'query':    query,
         'brands':   [] if query else brand_groups(),
         'current_brand': None,
+        # The mystery box leads the grid. It has no perfume type, so it steps
+        # aside while a type filter is on.
+        'boxes':    [] if context['filtering'] else box_cards(query),
     })
     return render(request, 'shop/product_list.html', context)
 
@@ -89,11 +93,13 @@ def product_detail_view(request, slug):
     """A single perfume's full detail page. 404s for inactive/missing products
     rather than leaking that a hidden product's slug exists."""
     product = get_object_or_404(Product, slug=slug, is_active=True)
+    if product.box_id:
+        return redirect(product.box)
     # Related: other active products from the same brand, or if none,
     # any other active products — capped at 3 so the grid stays clean
     related = (
         Product.objects
-        .filter(is_active=True)
+        .filter(is_active=True, box__isnull=True)
         .exclude(pk=product.pk)
         .order_by('?')[:3]
     )
@@ -101,6 +107,19 @@ def product_detail_view(request, slug):
         'product': product,
         'related': related,
         'share':   product_share(request, product),
+    })
+
+
+def mystery_box_view(request, slug):
+    """The mystery box page: every price together, pick one and add it."""
+    box = get_object_or_404(MysteryBox, slug=slug, is_active=True)
+    summary = box_summary(box)
+    if summary is None:
+        raise Http404("This box has no prices yet")
+    return render(request, 'shop/mystery_box.html', {
+        'box':     box,
+        'summary': summary,
+        'share':   box_share(request, summary),
     })
 
 
@@ -113,6 +132,22 @@ def add_to_cart(request, slug):
     """Anyone can add to cart, even anonymous visitors — the cart lives in
     their session. Login is only required later, at checkout."""
     product = get_object_or_404(Product, slug=slug, is_active=True)
+    return _add_to_cart(request, product)
+
+
+@require_POST
+def add_box_to_cart(request, slug):
+    """Adds whichever box price the customer picked."""
+    box = get_object_or_404(MysteryBox, slug=slug, is_active=True)
+    choice = request.POST.get('option', '')
+    option = box.options.filter(pk=choice, is_active=True).first() if choice.isdecimal() else None
+    if option is None:
+        messages.error(request, "Please choose a box price first.")
+        return redirect(box)
+    return _add_to_cart(request, option)
+
+
+def _add_to_cart(request, product):
     cart = Cart(request)
 
     try:
@@ -123,7 +158,7 @@ def add_to_cart(request, slug):
 
     if not product.in_stock:
         messages.error(request, f"Sorry, {product.name} is currently sold out.")
-        return redirect('product_detail', slug=product.slug)
+        return redirect(product)
 
     # Cap at available stock so the cart can never hold more than exists
     current_qty_in_cart = cart.cart.get(str(product.id), {}).get('quantity', 0)

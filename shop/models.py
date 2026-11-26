@@ -52,8 +52,69 @@ def _clear_sale_cache(sender, **kwargs):
     clear_sale_cache()
 
 
+def money_label(value):
+    """2000 -> '2,000' and 2499.5 -> '2,499.50'."""
+    return f'{value:,.0f}' if value == int(value) else f'{value:,.2f}'
+
+
+class MysteryBox(models.Model):
+    """One mystery box listing that customers see, offered at several prices.
+
+    Each price is a Product row pointing back here (Product.box), so every price
+    has its own stock and sale price and goes through the same cart, checkout and
+    stock checks as a perfume. Those rows never appear among the perfumes."""
+
+    name = models.CharField(max_length=100, default='Mystery Box')
+    slug = models.SlugField(max_length=120, unique=True, blank=True,
+                            help_text="Auto-generated from the name if left blank.")
+    description = models.TextField(blank=True, help_text="Shown to customers on the box page.")
+    image_url = models.URLField(
+        max_length=500, blank=True, default='', verbose_name='Photo link',
+        help_text="Paste a direct Cloudinary image URL here. "
+                  "Upload your image at cloudinary.com → Assets → Upload, "
+                  "then right-click the image → Copy URL."
+    )
+    is_active = models.BooleanField(
+        'Show on the site', default=False,
+        help_text="Tick when the photo and stock numbers are ready. Untick to hide the box."
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        verbose_name_plural = 'Mystery boxes'
+
+    def __str__(self):
+        return self.name
+
+    def option_name(self, price):
+        """How one price is named in the cart, on orders and in emails."""
+        return f'{self.name} (GH₵{money_label(price)})'
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+            base_slug = slugify(self.name) or 'mystery-box'
+            slug = base_slug
+            counter = 1
+            while MysteryBox.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+        # Renaming, showing or hiding the box carries through to every price.
+        # Stock is deliberately not rewritten, so an order placed at the same
+        # moment can't be overwritten.
+        for option in self.options.all():
+            option.box = self
+            option.save(update_fields=['name', 'is_active', 'updated_at'])
+
+    def get_absolute_url(self):
+        return reverse('mystery_box', kwargs={'slug': self.slug})
+
+
 class Product(models.Model):
-    """A perfume listed in the store."""
+    """A perfume listed in the store, or one price of a mystery box."""
 
     CONCENTRATION_CHOICES = [
         ('EDP', 'Eau de Parfum'),
@@ -87,16 +148,32 @@ class Product(models.Model):
                   "then right-click the image → Copy URL."
     )
     is_active = models.BooleanField(default=True, help_text="Uncheck to hide from the store without deleting.")
+    box = models.ForeignKey(
+        MysteryBox, on_delete=models.CASCADE, null=True, blank=True,
+        editable=False, related_name='options'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['box', 'price'], name='one_option_per_box_price',
+                violation_error_message='This box already has that price.'
+            ),
+        ]
 
     def __str__(self):
+        if self.box_id:
+            return self.name
         return f"{self.brand} — {self.name}"
 
     def save(self, *args, **kwargs):
+        if self.box_id:
+            # A box price is named after its box, and shows or hides with it.
+            self.name = self.box.option_name(self.price)
+            self.is_active = self.box.is_active
         if not self.slug:
             from django.utils.text import slugify
             base_slug = slugify(f"{self.brand}-{self.name}")
@@ -109,6 +186,8 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
+        if self.box_id:
+            return self.box.get_absolute_url()
         return reverse('product_detail', kwargs={'slug': self.slug})
 
     @property

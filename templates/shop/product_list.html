@@ -70,7 +70,7 @@
     {% if query %}
       <h2>Search Results for "{{ query }}"</h2>
       <p class="catalog-sub">
-        {{ total }} fragrance{{ total|pluralize }} found.
+        {% if boxes and not total %}Here is what we found.{% else %}{{ total }} fragrance{{ total|pluralize }} found.{% endif %}
         <a href="{% url 'product_list' %}" style="margin-left:0.8rem; font-size:0.82rem;">Clear search &times;</a>
       </p>
     {% elif current_brand %}
@@ -96,6 +96,7 @@
   {% include 'shop/_filter_bar.html' %}
 
   <div class="product-grid">
+    {% for card in boxes %}{% include 'shop/_box_card.html' %}{% endfor %}
     {% for product in products %}
     <a href="{% url 'product_detail' product.slug %}" class="product-card{% if not product.in_stock %} is-out{% endif %}" data-reveal>
       <div class="product-thumb">
@@ -133,7 +134,7 @@
       </div>
     </a>
     {% empty %}
-    {% if filtering %}
+    {% if boxes %}{% elif filtering %}
     <p class="empty-state">No fragrances match these filters. <a href="{{ clear_url }}" class="filter-clear">Clear filters</a></p>
     {% elif query %}
     <p class="empty-state">No fragrances found for this search.</p>

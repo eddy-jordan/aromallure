@@ -85,6 +85,27 @@ def product_share(request, product):
     }
 
 
+def box_share(request, summary):
+    """Preview and share-sheet values for the mystery box page."""
+    box = summary['box']
+    site = getattr(settings, 'SITE_NAME', 'our store')
+    blurb = ' '.join((box.description or '').split())
+    description = Truncator(f"{summary['price_label']}. {blurb}".strip()).chars(200)
+    image = preview_image(absolute_url(request, box.image_url)) if box.image_url else ''
+
+    return {
+        'type': 'product',
+        'title': f'{box.name} from {site}',
+        'description': description,
+        'text': f"Check out the {box.name} on {site}, {summary['price_label']}",
+        'url': request.build_absolute_uri(box.get_absolute_url()),
+        'image': image,
+        'image_alt': box.name,
+        'price': _money(summary['low']),
+        'currency': 'GHS',
+    }
+
+
 def brand_share(request, brand, count):
     """Preview values for a brand page."""
     site = getattr(settings, 'SITE_NAME', 'our store')

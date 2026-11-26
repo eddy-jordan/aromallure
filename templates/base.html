@@ -461,9 +461,11 @@
     // submitted). pageshow resets it if the visitor comes back with the
     // browser's back button.
     (function () {
-      var forms = document.querySelectorAll('.add-to-cart-form');
-      forms.forEach(function (form) {
-        var btn = form.querySelector('button[type="submit"]');
+      var rows = document.querySelectorAll('.add-to-cart-form');
+      rows.forEach(function (row) {
+        // The row is the form itself, or (mystery box page) sits inside it.
+        var form = row.closest('form') || row;
+        var btn = row.querySelector('button[type="submit"]');
         if (!btn) return;
         var label = btn.textContent;
         form.addEventListener('submit', function () {

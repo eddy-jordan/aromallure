@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ box.name }} — {{ store_name }}{% endblock %}
+{% block content %}
+<div class="page-container detail-container">
+  <a href="{% url 'product_list' %}" class="back-link">&larr; The Collection</a>
+
+  <div class="detail-grid">
+    <div class="detail-image" data-reveal>
+      {% if box.image_url %}
+        <img src="{{ box.image_url }}" alt="{{ box.name }}">
+      {% else %}
+        <div class="bottle-placeholder large">
+          <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info" data-reveal>
+      <span class="product-brand">{{ store_name }}</span>
+      <h1>{{ box.name }}</h1>
+      <span class="product-price large">{{ summary.price_label }}</span>
+      {% if box.description %}<p class="detail-description">{{ box.description }}</p>{% endif %}
+
+      <div class="detail-purchase">
+        <form action="{% url 'add_box_to_cart' box.slug %}" method="post" data-box-form>
+          {% csrf_token %}
+          <fieldset class="box-options">
+            <legend class="label-small">Choose your box</legend>
+            <div class="box-option-grid">
+              {% for o in summary.options %}
+              <label class="box-option{% if not o.in_stock %} is-out{% endif %}">
+                <input type="radio" name="option" value="{{ o.pk }}" required{% if not o.in_stock %} disabled{% endif %} data-price="GH₵{{ o.pay_label }}" data-stock="{{ o.stock }}">
+                <span class="box-option-face">
+                  <span class="box-option-price">GH₵{{ o.pay_label }}</span>
+                  {% if not o.in_stock %}
+                    <span class="box-option-note">Sold out</span>
+                  {% elif o.on_sale %}
+                    <span class="box-option-note">was <s>GH₵{{ o.was_label }}</s></span>
+                  {% endif %}
+                </span>
+              </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          {% if summary.in_stock %}
+            <p class="box-stock-line" aria-live="polite">Choose a price to continue.</p>
+            <div class="add-to-cart-form">
+              <input type="number" name="quantity" value="1" min="1" class="qty-input" aria-label="Quantity">
+              <button type="submit" class="btn">Add to Cart</button>
+            </div>
+          {% else %}
+            <button type="button" class="btn btn-disabled" disabled>Sold Out</button>
+          {% endif %}
+        </form>
+      </div>
+
+      {% include 'shop/_share_row.html' with share_label='Share this box' %}
+
+      <div class="detail-assurance">
+        <span>🌍 Worldwide Delivery</span>
+        <span>✦ Premium Quality</span>
+        <span>💛 Est. 2022</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Show how many are left of the chosen price, and don't let the quantity go
+  // above it. The server checks stock again, so this is only a convenience.
+  (function () {
+    var form = document.querySelector('[data-box-form]');
+    var line = form && form.querySelector('.box-stock-line');
+    var qty = form && form.querySelector('.qty-input');
+    if (!line || !qty) return;
+    function update() {
+      var chosen = form.querySelector('input[name="option"]:checked');
+      if (!chosen) return;
+      var stock = parseInt(chosen.getAttribute('data-stock'), 10);
+      line.textContent = chosen.getAttribute('data-price') + ' box · ' + stock + ' in stock';
+      qty.max = stock;
+      if (parseInt(qty.value, 10) > stock) qty.value = stock;
+    }
+    form.addEventListener('change', update);
+    window.addEventListener('pageshow', update); // Back button keeps the choice
+  })();
+</script>
+{% include 'shop/_share_script.html' %}
+{% endblock %}

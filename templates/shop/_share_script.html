@@ -1,0 +1,53 @@
+<script id="share-script">
+  // Share this page. "Share" opens the device's own share sheet (WhatsApp,
+  // Instagram, Telegram, Messages ...) where the browser has one; "Copy link"
+  // works everywhere, for pasting into an Instagram message, a bio, a text.
+  (function () {
+    var row = document.querySelector('[data-share]');
+    if (!row) return;
+    var data = { url: row.dataset.shareUrl, title: row.dataset.shareTitle, text: row.dataset.shareText };
+    var nativeBtn = row.querySelector('.share-native');
+    var copyBtn = row.querySelector('.share-copy');
+    var status = row.querySelector('.share-status');
+
+    function say(button, message) {
+      var label = button.querySelector('span');
+      var original = label.getAttribute('data-original') || label.textContent;
+      label.setAttribute('data-original', original);
+      label.textContent = message;
+      status.textContent = message;
+      clearTimeout(button.__t);
+      button.__t = setTimeout(function () { label.textContent = original; status.textContent = ''; }, 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (resolve, reject) {   // older browsers / plain http
+        var box = document.createElement('textarea');
+        box.value = text;
+        box.setAttribute('readonly', '');
+        box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(box);
+        box.select();
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(box);
+        done ? resolve() : reject(new Error('copy failed'));
+      });
+    }
+
+    if (nativeBtn && navigator.share && (!navigator.canShare || navigator.canShare({ url: data.url }))) {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener('click', function () {
+        // Cancelling the sheet rejects the promise; that is not an error.
+        navigator.share(data).catch(function () {});
+      });
+    }
+    copyBtn.addEventListener('click', function () {
+      copyText(data.url).then(
+        function () { say(copyBtn, 'Link copied'); },
+        function () { say(copyBtn, 'Press and hold to copy'); }
+      );
+    });
+  })();
+</script>

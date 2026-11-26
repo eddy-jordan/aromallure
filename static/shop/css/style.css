@@ -2479,3 +2479,30 @@ button.share-action svg { width: 16px; height: 16px; flex: none; }
 button.share-action:hover { background: none; border-color: var(--gold); color: var(--gold); }
 button.share-action:active { transform: scale(0.97); }
 button.share-action[hidden] { display: none; }
+
+/* ── Mystery box: all prices together, pick one ─────────────────────────── */
+.box-icon { width: 38%; max-width: 120px; height: auto; color: var(--gold); }
+.box-options { border: 0; margin: 0; padding: 0; min-width: 0; }
+.box-options legend { margin-bottom: 0.8rem; padding: 0; }
+.box-option-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.box-option { position: relative; display: block; cursor: pointer; margin: 0; }
+.box-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.box-option-face {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 3.6rem; height: 100%; padding: 0.5rem 0.25rem; text-align: center;
+  border: 1px solid var(--gold-soft); border-radius: 10px; background: var(--panel);
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.box-option-price { font-weight: 600; font-size: 0.95rem; color: var(--cream); white-space: nowrap; }
+.box-option-note { font-size: 0.68rem; color: var(--muted); }
+.box-option:hover .box-option-face { border-color: var(--gold); }
+.box-option input:checked + .box-option-face { border-color: var(--gold); background: var(--gold); }
+.box-option input:checked + .box-option-face .box-option-price,
+.box-option input:checked + .box-option-face .box-option-note { color: var(--bg); }
+.box-option input:focus-visible + .box-option-face { outline: 2px solid var(--gold) !important; outline-offset: 3px; }
+.box-option.is-out { cursor: not-allowed; opacity: 0.45; }
+.box-option.is-out:hover .box-option-face { border-color: var(--gold-soft); }
+.box-stock-line { margin: 0.9rem 0; font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 360px) {
+  .box-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
