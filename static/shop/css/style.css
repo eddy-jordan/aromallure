@@ -2047,8 +2047,7 @@ input[type="number"], input[type="search"], textarea, select,
    start, i.e. the `sale` context variable is truthy. Black + gold in both
    themes on purpose: the campaign look should not flip to ivory.
    ═══════════════════════════════════════════════════════════ */
-.bf-strip,
-[data-theme="light"] .bf-strip {
+.bf-strip {
   background: #000;
   color: #E7C45A;
   flex-direction: row;
@@ -2108,7 +2107,6 @@ input[type="number"], input[type="search"], textarea, select,
 .hero--bf .hero-title { color: #fff; }
 .hero--bf .hero-sub { color: #CFC3AB; }
 .hero--bf .bf-eyebrow { color: var(--gold); letter-spacing: 0.22em; }
-[data-theme="light"] .hero--bf .bf-eyebrow { color: #E7C45A; }
 .bf-hero-label {
   display: block;
   margin: 1.8rem 0 0.8rem;
@@ -2570,3 +2568,38 @@ button.share-action[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero-slide, .hero-slide.is-active { transition: none; }
 }
+
+/* ── Sale banner and photo slides: light theme ──────────────────────────── */
+[data-theme="light"] .bf-strip { background: var(--gold); color: #FFF8E7; border-bottom-color: var(--gold); }
+[data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit b {
+  background: #FFFDF8; color: #2A241B; border-color: #FFFDF8;
+}
+[data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit i { color: #FFF8E7; opacity: 1; }
+
+[data-theme="light"] .hero--bf {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,162,39,0.30), transparent 62%),
+    linear-gradient(180deg, #FFFBF0 0%, #F3E8CB 100%);
+  border-bottom-color: rgba(138,106,18,0.45);
+}
+[data-theme="light"] .hero--bf .hero-title { color: #1F1A12; }
+[data-theme="light"] .hero--bf .hero-sub,
+[data-theme="light"] .hero--bf .bf-hero-label { color: #55493A; }
+[data-theme="light"] .hero--bf .bf-eyebrow { color: #735607; }
+[data-theme="light"] .hero--bf .bf-unit b {
+  background: #FFFFFF; color: #735607; border-color: rgba(138,106,18,0.45);
+}
+[data-theme="light"] .hero--bf .bf-unit i { color: #55493A; }
+[data-theme="light"] .hero--bf .hero-dot::before { background: var(--gold); }
+[data-theme="light"] .hero--bf .hero-controls .hero-pause svg { fill: var(--gold); }
+
+[data-theme="light"] .hero-frame { background: #FFFDF8; }
+[data-theme="light"] .hero-slide-bg { filter: blur(22px) brightness(1.1); opacity: 0.55; }
+[data-theme="light"] .hero-slide-caption {
+  background: rgba(255, 253, 248, 0.95); border-top: 1px solid rgba(138,106,18,0.25);
+}
+[data-theme="light"] .hero-slide-brand { color: #6B5F4D; }
+[data-theme="light"] .hero-slide-name { color: #1F1A12; }
+[data-theme="light"] .hero-slide-price,
+[data-theme="light"] .hero-slide-price .price-now { color: #735607; }
+[data-theme="light"] .hero-slide-price .price-was { color: #6B5F4D; }
