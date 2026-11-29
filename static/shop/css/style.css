@@ -2506,3 +2506,67 @@ button.share-action[hidden] { display: none; }
 @media (max-width: 360px) {
   .box-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── Banner photo slides, beside the headline ───────────────────────────── */
+.hero--slides .hero-inner {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center; gap: 3.5rem; max-width: 1100px;
+  /* No scroll drift here: with photos the banner is tall (especially on
+     phones), and the drift pushed the slide controls out of sight. */
+  translate: none;
+}
+.hero.hero--slides { padding-top: 3rem; padding-bottom: 2rem; }
+.hero-slides { width: 100%; max-width: 340px; margin: 0 auto; }
+.hero-frame {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden; touch-action: pan-y;
+  border: 1px solid var(--gold-soft); border-radius: 16px; background: #0F0D0B;
+}
+.hero-slide {
+  position: absolute; inset: 0; display: block; overflow: hidden; text-decoration: none;
+  opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+}
+.hero-slide:hover { text-decoration: none; }
+.hero-slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.9s ease; }
+.hero-slide:focus-visible { outline-offset: -4px !important; border-radius: 15px; }
+.hero-slide-bg {
+  position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover;
+  filter: blur(22px) brightness(0.55);
+}
+.hero-slide-img { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 5.4rem); object-fit: contain; }
+.hero-slide-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 5.4rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 0.8rem; text-align: center; background: rgba(8, 7, 5, 0.88);
+}
+.hero-slide-brand, .hero-slide-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-slide-brand { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #CFC3AB; }
+.hero-slide-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: #fff; }
+.hero-slide-price { font-size: 0.9rem; font-weight: 500; color: #E7C45A; }
+.hero-slide-price .price-was { color: #A89A82; }
+.hero-slide-price .price-now { color: #E7C45A; }
+.hero-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 0.5rem; }
+.hero-controls[hidden] { display: none; }
+.hero-controls button {
+  position: relative; width: 26px; height: 26px; margin: 0; padding: 0; flex: none;
+  background: transparent; border: 0; border-radius: 50% !important;
+}
+.hero-controls button:hover { background: transparent; }
+.hero-dot::before {
+  content: ''; position: absolute; top: 9px; left: 9px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--gold); opacity: 0.35; transition: opacity 0.2s, transform 0.2s;
+}
+.hero-dot:hover::before { opacity: 0.7; }
+.hero-dot.is-active::before { opacity: 1; transform: scale(1.25); }
+.hero-pause svg { position: absolute; top: 6px; left: 6px; width: 14px; height: 14px; fill: var(--gold); }
+.hero-controls .hero-pause { margin-left: 0.4rem; }
+.hero-pause .icon-play, .hero-pause.is-paused .icon-pause { display: none; }
+.hero-pause.is-paused .icon-play { display: block; }
+.hero--bf .hero-controls .hero-pause svg { fill: #E7C45A; }
+.hero--bf .hero-dot::before { background: #E7C45A; }
+@media (max-width: 860px) {
+  .hero--slides .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 640px; }
+  .hero-slides { max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide, .hero-slide.is-active { transition: none; }
+}

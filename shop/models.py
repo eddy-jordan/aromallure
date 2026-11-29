@@ -148,6 +148,11 @@ class Product(models.Model):
                   "then right-click the image → Copy URL."
     )
     is_active = models.BooleanField(default=True, help_text="Uncheck to hide from the store without deleting.")
+    show_in_banner = models.BooleanField(
+        'Show in banner', default=False,
+        help_text="Slide this perfume's photo through the homepage banner. It needs a photo and "
+                  "stock to appear. If more than 8 are ticked, the 8 newest show."
+    )
     box = models.ForeignKey(
         MysteryBox, on_delete=models.CASCADE, null=True, blank=True,
         editable=False, related_name='options'

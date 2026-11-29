@@ -45,14 +45,15 @@ class BrandSuggestInput(forms.TextInput):
 
 
 class ProductAdmin(admin.ModelAdmin):
-    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'is_active', 'created_at']
-    list_filter         = ['brand', 'concentration', 'is_active']
+    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'is_active',
+                           'show_in_banner', 'created_at']
+    list_filter         = ['brand', 'concentration', 'is_active', 'show_in_banner']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
-    list_editable       = ['price', 'sale_price', 'stock', 'is_active']
+    list_editable       = ['price', 'sale_price', 'stock', 'is_active', 'show_in_banner']
     fields              = ['name', 'slug', 'brand', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'is_active']
+                           'image_url', 'image', 'is_active', 'show_in_banner']
 
     def get_queryset(self, request):
         # Mystery box prices are edited on their box's own page.
