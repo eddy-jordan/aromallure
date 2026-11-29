@@ -40,7 +40,7 @@
   --gold-soft: rgba(var(--gold-rgb), 0.35);
 
   --cream:     #2A241B;
-  --muted:     #7A6F5E;
+  --muted:     #6B6151; /* dark enough to read over the background glow */
 
   --danger:      #A8392F;
   --danger-rgb:  168,57,47;
@@ -2603,3 +2603,52 @@ button.share-action[hidden] { display: none; }
 [data-theme="light"] .hero-slide-price,
 [data-theme="light"] .hero-slide-price .price-now { color: #735607; }
 [data-theme="light"] .hero-slide-price .price-was { color: #6B5F4D; }
+
+/* ── Page background: gold glow and polished mirror ─────────────────────── */
+/* A fixed layer behind all content. It shows because only <body> has a
+   background colour (which paints the whole canvas underneath it). Only
+   transform is animated, which is light work for phones. */
+:root {
+  --lux-glow: rgba(201, 162, 39, 0.17);
+  --lux-streak: rgba(255, 238, 190, 0.045);
+  --lux-floor: rgba(201, 162, 39, 0.055);
+  --lux-sweep: rgba(255, 240, 200, 0.06);
+}
+[data-theme="light"] {
+  --lux-glow: rgba(201, 162, 39, 0.15);
+  --lux-streak: rgba(255, 255, 255, 0.8);
+  --lux-floor: rgba(201, 162, 39, 0.07);
+  --lux-sweep: rgba(255, 255, 255, 0.85);
+}
+.lux-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lux-bg > span { position: absolute; display: block; }
+.lux-glow {
+  width: 85vmax; height: 85vmax; border-radius: 50%;
+  background: radial-gradient(circle, var(--lux-glow), transparent 66%);
+}
+.lux-glow--top { top: -38vmax; left: -32vmax; }
+.lux-glow--bottom { right: -34vmax; bottom: -40vmax; }
+.lux-mirror {
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 17%, var(--lux-streak) 27%, transparent 33%,
+                    transparent 56%, var(--lux-streak) 61%, transparent 76%),
+    linear-gradient(180deg, transparent 56%, var(--lux-floor) 68%, transparent 94%);
+}
+.lux-sweep {
+  top: -20%; bottom: -20%; left: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, var(--lux-sweep), transparent);
+  transform: translateX(-200%) skewX(-20deg); /* parked off screen */
+}
+@keyframes lux-drift-top    { to { transform: translate3d(14vw, 9vh, 0) scale(1.15); } }
+@keyframes lux-drift-bottom { to { transform: translate3d(-15vw, -10vh, 0) scale(1.2); } }
+@keyframes lux-sweep {
+  0%, 45%   { transform: translateX(-200%) skewX(-20deg); }
+  85%, 100% { transform: translateX(480%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lux-glow--top    { animation: lux-drift-top 16s ease-in-out infinite alternate; }
+  .lux-glow--bottom { animation: lux-drift-bottom 21s ease-in-out infinite alternate; }
+  .lux-sweep        { animation: lux-sweep 11s ease-in-out infinite; }
+}
+@media print { .lux-bg { display: none; } }
