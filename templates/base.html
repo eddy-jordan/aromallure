@@ -183,6 +183,7 @@
         </a>
       {% endif %}
     </div>
+    {% if season == 'christmas' %}<div class="xmas-lights" data-lights aria-hidden="true"></div>{% endif %}
   </nav>
 
   {% if messages %}
@@ -535,12 +536,28 @@
       var flake = document.createElement('i');
       var seconds = 14 + Math.random() * 16;
       flake.style.setProperty('--l', (Math.random() * 100).toFixed(1) + '%');
-      flake.style.setProperty('--s', (3 + Math.random() * 6).toFixed(1) + 'px');
-      flake.style.setProperty('--o', (0.35 + Math.random() * 0.5).toFixed(2));
+      flake.style.setProperty('--s', (4 + Math.random() * 6).toFixed(1) + 'px');
+      flake.style.setProperty('--o', (0.45 + Math.random() * 0.5).toFixed(2));
       flake.style.setProperty('--d', seconds.toFixed(1) + 's');
       flake.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
       flake.style.setProperty('--x', Math.round(Math.random() * 120 - 60) + 'px');
       layer.appendChild(flake);
+    }
+  })();
+</script>
+<script>
+  // A string of twinkling gold lights under the header for the Christmas look.
+  // The bulbs only twinkle for visitors who haven't asked for reduced motion.
+  (function () {
+    var wire = document.querySelector('[data-lights]');
+    if (!wire) return;
+    var count = Math.max(8, Math.round(window.innerWidth / 36));
+    for (var i = 0; i < count; i++) {
+      var bulb = document.createElement('i');
+      bulb.style.left = ((i + 0.5) / count * 100).toFixed(2) + '%';
+      bulb.style.top = Math.round(4 + 4 * Math.abs(Math.sin(i * 0.8))) + 'px';
+      bulb.style.setProperty('--dl', '-' + ((i % 6) * 0.45).toFixed(2) + 's');
+      wire.appendChild(bulb);
     }
   })();
 </script>

@@ -2665,12 +2665,12 @@ button.share-action[hidden] { display: none; }
   --lux-snow: rgba(255, 255, 255, 0.95);
 }
 [data-season="christmas"][data-theme="light"] {
-  --bg: #F3F6EE;
+  --bg: #EBF2E3;
   --panel: #FFFFFF;
-  --bottle-bg-start: #EAF0E2;
-  --bottle-bg-end: #DDE7D2;
-  --lux-glow-b: rgba(46, 125, 82, 0.15);
-  --lux-snow: rgba(110, 140, 160, 0.85);
+  --bottle-bg-start: #E1EBD6;
+  --bottle-bg-end: #D3E2C6;
+  --lux-glow-b: rgba(46, 125, 82, 0.22);
+  --lux-snow: rgba(86, 128, 150, 0.9);
 }
 .lux-glow--bottom { background: radial-gradient(circle, var(--lux-glow-b, var(--lux-glow)), transparent 66%); }
 
@@ -2721,4 +2721,75 @@ button.share-action[hidden] { display: none; }
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 16%, transparent 78%, rgba(0, 0, 0, 0.5) 100%),
     repeating-linear-gradient(90deg, #05120b 0, #173c2a 4.6%, #05120b 9.2%, #05120b 10.4%);
+}
+
+/* ── Christmas look, stronger: green header and footer, lights, snow caps ── */
+/* Header and footer are deep green in both themes. Re-pointing the colour
+   variables inside them makes every existing rule (links, search box, logo
+   text, menu) pick up light-on-green without touching each one. */
+[data-season="christmas"] .sticky-nav,
+[data-season="christmas"] .site-footer {
+  --bg: #0F3D28;
+  --panel: #12261D;
+  --cream: #F4EDE2;
+  --muted: #CFC3AB;
+  --gold: #E7C45A;
+  --gold-rgb: 231, 196, 90;
+  --gold-soft: rgba(231, 196, 90, 0.4);
+  background: #0F3D28;
+  color: #F4EDE2;
+}
+[data-season="christmas"] .site-footer { border-top-color: rgba(231, 196, 90, 0.5); }
+
+/* A string of twinkling gold lights hanging under the header */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 100%; height: 16px;
+  z-index: 2; pointer-events: none;
+}
+.xmas-lights::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 1px;
+  background: rgba(231, 196, 90, 0.35);
+}
+.xmas-lights i {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: #FFE9A8; box-shadow: 0 0 6px 2px rgba(255, 214, 110, 0.6);
+}
+[data-theme="light"] .xmas-lights::before { background: rgba(138, 106, 18, 0.5); }
+[data-theme="light"] .xmas-lights i { background: #E2AE1F; box-shadow: 0 0 5px 2px rgba(201, 150, 20, 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-lights i { animation: xmas-twinkle 2.6s ease-in-out var(--dl, 0s) infinite; }
+}
+@keyframes xmas-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* Green touches */
+[data-season="christmas"] .brand-chip.is-current,
+[data-season="christmas"] .brand-chip.is-current:hover {
+  background: #1F5A3D; border-color: #1F5A3D; color: #F2DC94;
+}
+[data-season="christmas"][data-theme="light"] .brand-chip:hover { border-color: #1F5A3D; color: #1F5A3D; }
+[data-season="christmas"][data-theme="light"] .catalog-header h2,
+[data-season="christmas"][data-theme="light"] .detail-info h1,
+[data-season="christmas"][data-theme="light"] .related-title,
+[data-season="christmas"][data-theme="light"] .page-container > h1,
+[data-season="christmas"][data-theme="light"] .auth-container h1 { color: #14412B; }
+[data-season="christmas"]:not([data-theme="light"]) .why-strip { background: rgba(46, 125, 82, 0.14); }
+[data-season="christmas"][data-theme="light"] .why-strip { background: rgba(31, 90, 61, 0.08); }
+
+/* A Santa hat hanging over the top-right edge of every product card, its
+   brim resting on the card and the pom-pom dangling past the corner. */
+[data-season="christmas"] .product-card { position: relative; overflow: visible; }
+[data-season="christmas"] .product-card::before {
+  content: ''; position: absolute; top: -36px; right: -26px; width: 96px; height: 63px;
+  z-index: 4; pointer-events: none;
+  background: url("../img/santa-hat.png") center / contain no-repeat;
+  transform: rotate(8deg); transform-origin: 50% 70%;
+  transition: transform 0.25s ease;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+[data-season="christmas"] .product-card:hover::before { transform: rotate(3deg) translateY(-2px); }
+/* Keep the Sold Out tag clear of the hat. */
+[data-season="christmas"] .product-thumb .badge-out { top: 2.9rem; }
+@media (max-width: 640px) {
+  [data-season="christmas"] .product-card::before { top: -25px; right: -12px; width: 66px; height: 43px; }
+  [data-season="christmas"] .product-thumb .badge-out { top: 2.4rem; }
 }
