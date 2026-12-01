@@ -2801,3 +2801,42 @@ button.share-action[hidden] { display: none; }
   [data-season="christmas"] .product-card::before { top: -25px; right: -12px; width: 66px; height: 43px; }
   [data-season="christmas"] .product-thumb .badge-out { top: 2.4rem; }
 }
+
+/* ── Sale banner in the Christmas colours ───────────────────────────────── */
+/* While the Christmas look is on, a running sale's banner and top strip wear
+   the same green and gold as the rest of the site. Without the look, sales
+   keep their black and gold. */
+[data-season="christmas"] .hero.hero--bf {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.20), transparent 62%),
+    linear-gradient(180deg, #06140E 0%, #0C2418 100%);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.5);
+}
+[data-season="christmas"] .hero--bf .hero-sub,
+[data-season="christmas"] .hero--bf .bf-hero-label { color: #D5DCCB; }
+[data-season="christmas"] .hero--bf .bf-unit b { background: #0A1812; border-color: rgba(231, 196, 90, 0.5); }
+[data-season="christmas"][data-theme="light"] .hero.hero--bf {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.26), transparent 62%),
+    linear-gradient(180deg, #FBFDF6 0%, #E4EEDA 100%);
+  border-bottom-color: rgba(31, 90, 61, 0.35);
+}
+[data-season="christmas"][data-theme="light"] .hero--bf .hero-title { color: #12261D; }
+[data-season="christmas"][data-theme="light"] .hero--bf .hero-sub,
+[data-season="christmas"][data-theme="light"] .hero--bf .bf-hero-label,
+[data-season="christmas"][data-theme="light"] .hero--bf .bf-unit i { color: #3F4F43; }
+[data-season="christmas"][data-theme="light"] .hero--bf .bf-unit b {
+  background: #FFFFFF; color: #1F5A3D; border-color: rgba(31, 90, 61, 0.4);
+}
+
+/* Top strip: green with gold lettering, in both themes */
+[data-season="christmas"] .bf-strip,
+[data-season="christmas"][data-theme="light"] .bf-strip {
+  background: #1F5A3D; color: #F2DC94; border-bottom-color: rgba(231, 196, 90, 0.4);
+}
+[data-season="christmas"] .bf-strip .bf-countdown--compact .bf-unit b,
+[data-season="christmas"][data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit b {
+  background: #0F3D28; color: #fff; border-color: rgba(231, 196, 90, 0.55);
+}
+[data-season="christmas"] .bf-strip .bf-countdown--compact .bf-unit i,
+[data-season="christmas"][data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit i { color: #E7C45A; opacity: 0.9; }

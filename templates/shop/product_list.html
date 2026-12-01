@@ -12,7 +12,7 @@
       <h1 class="hero-title">{{ sale.name }} Is Coming</h1>
       <p class="hero-sub">Something special is on its way to the collection. Count down with us and be first in line.</p>
     {% else %}
-      <h1 class="hero-title">{{ sale.name }} Is Here</h1>
+      <h1 class="hero-title">{{ sale.name }} {% if sale.continuing %}Continues{% else %}Is Here{% endif %}</h1>
       <p class="hero-sub">Our {{ sale.name }} is on. Explore the collection and find your signature scent.</p>
     {% endif %}
     <span class="bf-hero-label">{% if sale.phase == 'upcoming' %}Starts in{% else %}Ends in{% endif %}</span>

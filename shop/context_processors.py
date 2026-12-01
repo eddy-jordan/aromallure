@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.utils import timezone
 from .cart import Cart
@@ -60,6 +62,9 @@ def sale(request):
         'name':      current['name'],
         'phase':     phase,
         'start':     start,
+        # A sale that has been running for more than a day "continues"
+        # instead of "is here" on the homepage banner.
+        'continuing': phase == 'live' and now - start >= timedelta(days=1),
         'seconds':   seconds,
         'days':      f'{days:02d}',
         'hours':     f'{hours:02d}',
