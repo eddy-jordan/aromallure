@@ -2778,6 +2778,10 @@ button.share-action[hidden] { display: none; }
 /* A Santa hat hanging over the top-right edge of every product card, its
    brim resting on the card and the pom-pom dangling past the corner. */
 [data-season="christmas"] .product-card { position: relative; overflow: visible; }
+/* A hat hanging past the last card must never make the page scroll sideways.
+   `clip` (unlike `hidden`) leaves vertical overflow alone, so the hats on the
+   first row can still rise above their cards. */
+[data-season="christmas"] main { overflow-x: clip; }
 [data-season="christmas"] .product-card::before {
   content: ''; position: absolute; top: -36px; right: -26px; width: 96px; height: 63px;
   z-index: 4; pointer-events: none;
@@ -2789,6 +2793,10 @@ button.share-action[hidden] { display: none; }
 [data-season="christmas"] .product-card:hover::before { transform: rotate(3deg) translateY(-2px); }
 /* Keep the Sold Out tag clear of the hat. */
 [data-season="christmas"] .product-thumb .badge-out { top: 2.9rem; }
+@media (max-width: 900px) {
+  /* Narrower pages have thinner side margins, so the hat hangs out less. */
+  [data-season="christmas"] .product-card::before { right: -14px; }
+}
 @media (max-width: 640px) {
   [data-season="christmas"] .product-card::before { top: -25px; right: -12px; width: 66px; height: 43px; }
   [data-season="christmas"] .product-thumb .badge-out { top: 2.4rem; }
