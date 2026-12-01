@@ -2652,3 +2652,73 @@ button.share-action[hidden] { display: none; }
   .lux-sweep        { animation: lux-sweep 11s ease-in-out infinite; }
 }
 @media print { .lux-bg { display: none; } }
+
+/* ── Christmas look: green and gold ─────────────────────────────────────── */
+/* Switched on by <html data-season="christmas"> (see the Season model).
+   Dark and light themes each get their own palette. */
+[data-season="christmas"]:not([data-theme="light"]) {
+  --bg: #0A1812;
+  --panel: #12261D;
+  --bottle-bg-start: #12261D;
+  --bottle-bg-end: #0D1F17;
+  --lux-glow-b: rgba(46, 125, 82, 0.24);
+  --lux-snow: rgba(255, 255, 255, 0.95);
+}
+[data-season="christmas"][data-theme="light"] {
+  --bg: #F3F6EE;
+  --panel: #FFFFFF;
+  --bottle-bg-start: #EAF0E2;
+  --bottle-bg-end: #DDE7D2;
+  --lux-glow-b: rgba(46, 125, 82, 0.15);
+  --lux-snow: rgba(110, 140, 160, 0.85);
+}
+.lux-glow--bottom { background: radial-gradient(circle, var(--lux-glow-b, var(--lux-glow)), transparent 66%); }
+
+/* Gentle snow, behind the content. Only transform is animated. */
+.lux-snow { inset: 0; }
+.lux-snow i {
+  position: absolute; top: -14px; left: var(--l); width: var(--s); height: var(--s);
+  border-radius: 50%; opacity: var(--o);
+  background: radial-gradient(circle, var(--lux-snow), transparent 70%);
+  animation: lux-snow-fall var(--d) linear var(--delay) infinite;
+}
+@keyframes lux-snow-fall { to { transform: translate3d(var(--x), 112vh, 0); } }
+
+/* Top strip */
+[data-season="christmas"] .announce-strip.announce-strip--christmas { background: #1F5A3D; color: #F2DC94; }
+
+/* Greeting banner (shown when no sale is running) */
+[data-season="christmas"] .hero.hero--christmas {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.20), transparent 62%),
+    linear-gradient(180deg, #06140E 0%, #0C2418 100%);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.5);
+}
+[data-season="christmas"] .hero--christmas .hero-title { color: #fff; }
+[data-season="christmas"] .hero--christmas .hero-sub { color: #D5DCCB; }
+[data-season="christmas"] .hero--christmas .label-small { color: #E7C45A; letter-spacing: 0.22em; }
+[data-season="christmas"][data-theme="light"] .hero.hero--christmas {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.26), transparent 62%),
+    linear-gradient(180deg, #FBFDF6 0%, #E4EEDA 100%);
+  border-bottom-color: rgba(31, 90, 61, 0.35);
+}
+[data-season="christmas"][data-theme="light"] .hero--christmas .hero-title { color: #12261D; }
+[data-season="christmas"][data-theme="light"] .hero--christmas .hero-sub { color: #3F4F43; }
+[data-season="christmas"][data-theme="light"] .hero--christmas .label-small { color: #735607; }
+
+/* Sale price tags pick up the green */
+[data-season="christmas"] .badge.badge-sale { background: #0F3D28; }
+
+/* Entrance curtains: deep green velvet instead of black */
+[data-season="christmas"] .entrance-overlay::before {
+  background:
+    linear-gradient(90deg, #8c7116, #E7C45A 22%, #C9A227 50%, #E7C45A 78%, #8c7116) bottom / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0, transparent 4.6%, rgba(0, 0, 0, 0.18) 9.2%, transparent 10.4%),
+    linear-gradient(180deg, #06140e 0%, #10301f 48%, #07160e 100%);
+}
+[data-season="christmas"] .curtain {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 16%, transparent 78%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(90deg, #05120b 0, #173c2a 4.6%, #05120b 9.2%, #05120b 10.4%);
+}

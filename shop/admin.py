@@ -6,7 +6,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import MysteryBox, Order, OrderItem, Product, Sale, money_label
+from .models import MysteryBox, Order, OrderItem, Product, Sale, Season, money_label
 from .admin_site import aromallure_admin
 from .brands import brand_suggestions
 
@@ -132,6 +132,23 @@ class SaleAdmin(admin.ModelAdmin):
         return 'Ended'
 
 
+class SeasonAdmin(admin.ModelAdmin):
+    list_display = ['name', 'theme', 'start', 'end', 'is_active', 'status']
+    list_filter  = ['is_active']
+    fields       = ['name', 'theme', 'start', 'end', 'is_active']
+
+    @admin.display(description='Status')
+    def status(self, obj):
+        if not obj.is_active:
+            return 'Switched off'
+        now = timezone.now()
+        if now < obj.start:
+            return 'Scheduled'
+        if now < obj.end:
+            return 'Live now'
+        return 'Ended'
+
+
 class OrderItemInline(admin.TabularInline):
     model           = OrderItem
     extra           = 0
@@ -154,6 +171,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 
 aromallure_admin.register(Sale, SaleAdmin)
+aromallure_admin.register(Season, SeasonAdmin)
 aromallure_admin.register(Product, ProductAdmin)
 aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
 aromallure_admin.register(Order, OrderAdmin)

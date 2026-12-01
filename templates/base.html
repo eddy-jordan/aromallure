@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en"{% if is_home and sale %} class="has-sale-entrance"{% endif %}>
+<html lang="en"{% if is_home and sale or is_home and season %} class="has-sale-entrance"{% endif %}{% if season %} data-season="{{ season }}"{% endif %}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -57,6 +57,7 @@
     <span class="lux-glow lux-glow--bottom"></span>
     <span class="lux-mirror"></span>
     <span class="lux-sweep"></span>
+    {% if season == 'christmas' %}<span class="lux-snow" data-snow></span>{% endif %}
   </div>
 
   {% if is_home %}
@@ -75,6 +76,13 @@
       <span class="entrance-sale-rule"></span>
       <span class="entrance-sale-when">{% if sale.phase == 'upcoming' %}{{ sale.start|date:"j F" }}{% else %}Live now{% endif %}</span>
     </div>
+    {% elif season == 'christmas' %}
+    <div class="entrance-sale">
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-name">Merry Christmas</span>
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-when">From all of us</span>
+    </div>
     {% endif %}
   </div>
   {% endif %}
@@ -88,8 +96,8 @@
     {% include 'shop/_bf_countdown.html' with compact=True %}
   </div>
   {% else %}
-  <div class="announce-strip">
-    <em><strong>Premium fragrances delivered worldwide</strong></em>
+  <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% endif %}">
+    <em><strong>{% if season == 'christmas' %}Merry Christmas &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
   </div>
   {% endif %}
 
@@ -514,5 +522,28 @@
     })();
   </script>
 
+{% if season == 'christmas' %}
+<script>
+  // Gentle snow behind the page for the Christmas look: a few soft flakes
+  // drift down (only transform is animated). Skipped for visitors who ask for
+  // reduced motion.
+  (function () {
+    var layer = document.querySelector('[data-snow]');
+    if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var count = window.innerWidth < 640 ? 16 : 30;
+    for (var i = 0; i < count; i++) {
+      var flake = document.createElement('i');
+      var seconds = 14 + Math.random() * 16;
+      flake.style.setProperty('--l', (Math.random() * 100).toFixed(1) + '%');
+      flake.style.setProperty('--s', (3 + Math.random() * 6).toFixed(1) + 'px');
+      flake.style.setProperty('--o', (0.35 + Math.random() * 0.5).toFixed(2));
+      flake.style.setProperty('--d', seconds.toFixed(1) + 's');
+      flake.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
+      flake.style.setProperty('--x', Math.round(Math.random() * 120 - 60) + 'px');
+      layer.appendChild(flake);
+    }
+  })();
+</script>
+{% endif %}
 </body>
 </html>

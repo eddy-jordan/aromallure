@@ -2,6 +2,7 @@ from django.conf import settings
 from django.utils import timezone
 from .cart import Cart
 from .sale import get_current_sale
+from .season import get_current_season
 from .sharing import default_image
 
 
@@ -19,6 +20,12 @@ def share_defaults(request):
     """Fallback picture for link previews (see shop/sharing.py) on pages that
     don't supply their own."""
     return {'share_default_image': default_image(request)}
+
+
+def season(request):
+    """The seasonal look that is on right now (for example 'christmas'), or
+    None. Driven by the Season rows in the admin; see shop/season.py."""
+    return {'season': get_current_season()}
 
 
 def cart_count(request):

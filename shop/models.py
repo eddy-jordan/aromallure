@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from .sale import clear_sale_cache
+from .season import clear_season_cache
 
 
 class Sale(models.Model):
@@ -50,6 +51,50 @@ class Sale(models.Model):
 @receiver([post_save, post_delete], sender=Sale)
 def _clear_sale_cache(sender, **kwargs):
     clear_sale_cache()
+
+
+class Season(models.Model):
+    """A seasonal look for the whole storefront (Christmas, ...): its colours,
+    light touches such as gentle snow, and a greeting banner whenever no sale is
+    running. It switches on and off by these dates and never touches prices."""
+
+    THEME_CHOICES = [
+        ('christmas', 'Christmas (green and gold)'),
+    ]
+
+    name = models.CharField(
+        max_length=100,
+        help_text="For your own reference, for example 'Christmas 2026'. Customers don't see it."
+    )
+    theme = models.CharField(max_length=20, choices=THEME_CHOICES, default='christmas')
+    start = models.DateTimeField(
+        help_text="The look switches on at this time. Times are UTC, which is the same as Ghana time."
+    )
+    end = models.DateTimeField(
+        help_text="The look switches off by itself at this time."
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Untick to switch this look off without deleting it."
+    )
+
+    class Meta:
+        ordering = ['-start']
+        verbose_name = 'seasonal look'
+        verbose_name_plural = 'seasonal looks'
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        super().clean()
+        if self.start and self.end and self.end <= self.start:
+            raise ValidationError({'end': 'The end time must be after the start time.'})
+
+
+@receiver([post_save, post_delete], sender=Season)
+def _clear_season_cache(sender, **kwargs):
+    clear_season_cache()
 
 
 def money_label(value):

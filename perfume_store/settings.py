@@ -93,6 +93,7 @@ TEMPLATES = [
                 'shop.context_processors.cart_count',
                 'shop.context_processors.share_defaults',
                 'shop.context_processors.sale',
+                'shop.context_processors.season',
             ],
         },
     },

@@ -23,12 +23,18 @@
   </div>
 </section>
 {% else %}
-<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_slides %} hero--slides{% endif %}">
+<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_slides %} hero--slides{% endif %}{% if season == 'christmas' %} hero--christmas{% endif %}">
   <div class="hero-inner">
     <div class="hero-copy">
+    {% if season == 'christmas' %}
+    <span class="label-small">The gifting season</span>
+    <h1 class="hero-title">Merry Christmas from Aromallure</h1>
+    <p class="hero-sub">Find the perfect gift for someone you love, or treat yourself to your signature scent.</p>
+    {% else %}
     <span class="label-small">Est. 2022 &nbsp;&middot;&nbsp; Kwabenya, Accra</span>
     <h1 class="hero-title">Fragrance, Bottled Deliberately</h1>
     <p class="hero-sub">Every scent in this collection is mixed in small batches. No mass production, no filler notes — just the ones we'd wear ourselves.</p>
+    {% endif %}
     <a href="#collection" class="btn hero-btn">Shop the Collection</a>
     </div>
     {% if banner_slides %}{% include 'shop/_banner_slides.html' %}{% endif %}
