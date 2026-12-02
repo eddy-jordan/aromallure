@@ -4,7 +4,8 @@
 
 {% if not current_brand %}
 {% if sale %}
-<section class="hero hero--bf{% if not is_home %} hero--instant{% endif %}{% if banner_slides %} hero--slides{% endif %}">
+<section class="hero hero--bf{% if not is_home %} hero--instant{% endif %}{% if banner_photos %} hero--photo{% endif %}">
+  {% if banner_photos %}{% include 'shop/_banner_photos.html' %}{% endif %}
   <div class="hero-inner">
     <div class="hero-copy">
     <span class="label-small bf-eyebrow">{{ sale.name }} &nbsp;&middot;&nbsp; {{ sale.start|date:"j F" }}</span>
@@ -19,11 +20,11 @@
     {% include 'shop/_bf_countdown.html' %}
     <a href="#collection" class="btn hero-btn">Shop the Collection</a>
     </div>
-    {% if banner_slides %}{% include 'shop/_banner_slides.html' %}{% endif %}
   </div>
 </section>
 {% else %}
-<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_slides %} hero--slides{% endif %}{% if season == 'christmas' %} hero--christmas{% endif %}">
+<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_photos %} hero--photo{% endif %}{% if season == 'christmas' %} hero--christmas{% endif %}">
+  {% if banner_photos %}{% include 'shop/_banner_photos.html' %}{% endif %}
   <div class="hero-inner">
     <div class="hero-copy">
     {% if season == 'christmas' %}
@@ -37,7 +38,6 @@
     {% endif %}
     <a href="#collection" class="btn hero-btn">Shop the Collection</a>
     </div>
-    {% if banner_slides %}{% include 'shop/_banner_slides.html' %}{% endif %}
   </div>
 </section>
 {% endif %}

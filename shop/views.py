@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.http import Http404
-from .banner import banner_slides
+from .banner import banner_photos
 from .boxes import box_cards, box_summary
 from .brands import brand_groups
 from .catalog import CATALOG_PARAMS, catalog_context
@@ -58,7 +58,7 @@ def product_list_view(request):
         'query':    query,
         'brands':   [] if query else brand_groups(),
         'current_brand': None,
-        'banner_slides': banner_slides(),
+        'banner_photos': banner_photos(),
         # The mystery box leads the grid. It has no perfume type, so it steps
         # aside while a type filter is on.
         'boxes':    [] if context['filtering'] else box_cards(query),

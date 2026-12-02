@@ -1,4 +1,5 @@
 from django import forms
+from django.db import models
 from django.contrib import admin
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
@@ -6,8 +7,9 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import MysteryBox, Order, OrderItem, Product, Sale, Season, money_label
+from .models import BannerImage, MysteryBox, Order, OrderItem, Product, Sale, Season, money_label
 from .admin_site import aromallure_admin
+from .banner import sized_url
 from .brands import brand_suggestions
 
 
@@ -45,15 +47,14 @@ class BrandSuggestInput(forms.TextInput):
 
 
 class ProductAdmin(admin.ModelAdmin):
-    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'is_active',
-                           'show_in_banner', 'created_at']
-    list_filter         = ['brand', 'concentration', 'is_active', 'show_in_banner']
+    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'is_active', 'created_at']
+    list_filter         = ['brand', 'concentration', 'is_active']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
-    list_editable       = ['price', 'sale_price', 'stock', 'is_active', 'show_in_banner']
+    list_editable       = ['price', 'sale_price', 'stock', 'is_active']
     fields              = ['name', 'slug', 'brand', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'is_active', 'show_in_banner']
+                           'image_url', 'image', 'is_active']
 
     def get_queryset(self, request):
         # Mystery box prices are edited on their box's own page.
@@ -149,6 +150,29 @@ class SeasonAdmin(admin.ModelAdmin):
         return 'Ended'
 
 
+class BannerImageAdmin(admin.ModelAdmin):
+    list_display       = ['thumbnail', 'label', 'sort_order', 'is_active']
+    list_display_links = ['thumbnail', 'label']
+    list_editable      = ['sort_order', 'is_active']
+    fields             = ['image_url', 'picture', 'label', 'sort_order', 'is_active']
+    readonly_fields    = ['picture']
+    formfield_overrides = {models.URLField: {'widget': forms.URLInput(attrs={'style': 'width: 100%; max-width: 640px;'})}}
+
+    @admin.display(description='Photo')
+    def thumbnail(self, obj):
+        return format_html(
+            '<img src="{}" alt="" style="width:88px;height:48px;object-fit:cover;border-radius:4px">',
+            sized_url(obj.image_url, 240))
+
+    @admin.display(description='Current photo')
+    def picture(self, obj):
+        if not obj.pk:
+            return 'Save to see the photo here.'
+        return format_html(
+            '<img src="{}" alt="" style="max-width:360px;max-height:220px;border-radius:6px">',
+            sized_url(obj.image_url, 720))
+
+
 class OrderItemInline(admin.TabularInline):
     model           = OrderItem
     extra           = 0
@@ -172,6 +196,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 aromallure_admin.register(Sale, SaleAdmin)
 aromallure_admin.register(Season, SeasonAdmin)
+aromallure_admin.register(BannerImage, BannerImageAdmin)
 aromallure_admin.register(Product, ProductAdmin)
 aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
 aromallure_admin.register(Order, OrderAdmin)

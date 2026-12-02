@@ -97,6 +97,39 @@ def _clear_season_cache(sender, **kwargs):
     clear_season_cache()
 
 
+class BannerImage(models.Model):
+    """A photo in the sliding background of the homepage banner. These are
+    ordinary pictures the owner chooses (nothing to do with the perfumes), and
+    can be added, reordered, hidden or removed at any time."""
+
+    label = models.CharField(
+        max_length=100, blank=True,
+        help_text="Your own note to remember the photo, for example 'Gift boxes'. Customers don't see it."
+    )
+    image_url = models.URLField(
+        max_length=500, verbose_name='Photo link',
+        help_text="Paste a direct Cloudinary image link: upload the photo at cloudinary.com "
+                  "(Assets, then Upload), then right-click it and choose Copy URL. Wide landscape "
+                  "photos at least 1600 pixels across work best. Avoid words inside the photo: "
+                  "the headline sits on top of it and phones crop the sides."
+    )
+    sort_order = models.PositiveIntegerField(
+        default=0, help_text="Photos show in this order, lowest number first."
+    )
+    is_active = models.BooleanField(
+        'Show', default=True, help_text="Untick to hide this photo without deleting it."
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+        verbose_name = 'banner image'
+        verbose_name_plural = 'banner images'
+
+    def __str__(self):
+        return self.label or self.image_url[:60]
+
+
 def money_label(value):
     """2000 -> '2,000' and 2499.5 -> '2,499.50'."""
     return f'{value:,.0f}' if value == int(value) else f'{value:,.2f}'
