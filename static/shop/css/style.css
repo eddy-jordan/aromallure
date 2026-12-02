@@ -2807,10 +2807,6 @@ button.share-action[hidden] { display: none; }
 }
 .photo-dot:hover::before { opacity: 0.8; }
 .photo-dot.is-active::before { opacity: 1; transform: scale(1.25); }
-.photo-pause { margin-left: 0.4rem !important; }
-.photo-pause svg { position: absolute; top: 6px; left: 6px; width: 14px; height: 14px; fill: #fff; opacity: 0.85; }
-.photo-pause .icon-play, .photo-pause.is-paused .icon-pause { display: none; }
-.photo-pause.is-paused .icon-play { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .hero-photo { transition: none; }
 }

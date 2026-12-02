@@ -11,16 +11,13 @@
   {% for photo in banner_photos %}
   <button type="button" class="photo-dot{% if forloop.first %} is-active{% endif %}" aria-label="Show background photo {{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
   {% endfor %}
-  <button type="button" class="photo-pause" aria-label="Pause the background photos">
-    <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-    <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
-  </button>
 </div>
 
 <script id="hero-photos-script">
   // Crossfade through the banner photos every few seconds. It waits while the
-  // banner is off screen or the tab is hidden, and stays still for visitors
-  // who ask for reduced motion (the dots still work).
+  // mouse is over the banner, a dot has keyboard focus, the banner is off
+  // screen or the tab is hidden, and stays still for visitors who ask for
+  // reduced motion (the dots still work).
   (function () {
     var wrap = document.querySelector('[data-hero-photos]');
     var controls = document.querySelector('[data-photo-controls]');
@@ -30,9 +27,9 @@
 
     var DELAY = 6000;
     var dots = controls.querySelectorAll('.photo-dot');
-    var pauseBtn = controls.querySelector('.photo-pause');
-    var current = 0, timer = null, onScreen = true;
-    var paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hero = wrap.parentElement;
+    var current = 0, timer = null, onScreen = true, hovering = false, focused = false;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     controls.hidden = false;
 
     function show(n) {
@@ -46,18 +43,19 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (paused || !onScreen || document.hidden) return;
+      if (reduced || hovering || focused || !onScreen || document.hidden) return;
       timer = setTimeout(function () { show(current + 1); schedule(); }, DELAY);
     }
-    function labelPause() {
-      pauseBtn.classList.toggle('is-paused', paused);
-      pauseBtn.setAttribute('aria-label', paused ? 'Play the background photos' : 'Pause the background photos');
-    }
-
     Array.prototype.forEach.call(dots, function (dot, i) {
       dot.addEventListener('click', function () { show(i); schedule(); });
     });
-    pauseBtn.addEventListener('click', function () { paused = !paused; labelPause(); schedule(); });
+    // Mouse only: on a touch screen a tap would otherwise leave it "hovering".
+    hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+    hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
+    controls.addEventListener('focusin', function (e) {
+      if (e.target.matches(':focus-visible')) { focused = true; schedule(); }
+    });
+    controls.addEventListener('focusout', function () { focused = false; schedule(); });
     document.addEventListener('visibilitychange', schedule);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -65,7 +63,6 @@
         schedule();
       }, { threshold: 0.2 }).observe(wrap);
     }
-    labelPause();
     schedule();
   })();
 </script>
