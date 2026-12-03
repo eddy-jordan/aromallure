@@ -17,6 +17,9 @@ urlpatterns = [
     path('checkout/', views.checkout, name='checkout'),
     path('payment/<int:order_id>/', views.payment_initiate, name='payment_initiate'),
     path('payment/callback/', views.payment_callback, name='payment_callback'),
+    path('payments/moolre/start/<int:order_id>/', views.moolre_start, name='moolre_start'),
+    path('payments/moolre/return/<int:order_id>/', views.moolre_return, name='moolre_return'),
+    path('payments/moolre/callback/', views.moolre_callback, name='moolre_callback'),
     path('payment/webhook/', views.paystack_webhook, name='paystack_webhook'),
 
     path('orders/', views.order_history, name='order_history'),

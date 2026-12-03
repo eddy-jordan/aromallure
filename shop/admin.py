@@ -7,7 +7,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import BannerImage, MysteryBox, Order, OrderItem, Product, Sale, Season, money_label
+from .models import BannerImage, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
 from .admin_site import aromallure_admin
 from .banner import sized_url
 from .brands import brand_suggestions
@@ -184,12 +184,25 @@ class OrderItemInline(admin.TabularInline):
         return obj.subtotal if obj.unit_price is not None else '-'
 
 
+class PaymentAttemptInline(admin.TabularInline):
+    """What happened when the customer tried to pay online. Read only."""
+    model               = PaymentAttempt
+    extra               = 0
+    can_delete          = False
+    fields              = ['reference', 'amount', 'status', 'provider_transaction_id', 'created_at']
+    readonly_fields     = fields
+    verbose_name_plural = 'Online payment attempts (Moolre)'
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 class OrderAdmin(admin.ModelAdmin):
     list_display    = ['id', 'user', 'full_name', 'status', 'payment_method',
                        'payment_reference', 'total_price', 'created_at']
     list_filter     = ['status', 'payment_method', 'created_at']
     search_fields   = ['full_name', 'user__username', 'phone_number', 'payment_reference']
-    inlines         = [OrderItemInline]
+    inlines         = [OrderItemInline, PaymentAttemptInline]
     readonly_fields = ['total_price', 'payment_reference', 'created_at', 'updated_at']
     actions         = [mark_as_paid]
 

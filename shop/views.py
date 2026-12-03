@@ -1,3 +1,5 @@
+import logging
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -5,15 +7,18 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.http import Http404
+from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
 from .brands import brand_groups
 from .catalog import CATALOG_PARAMS, catalog_context
 from .sharing import box_share, brand_share, product_share
 from .forms import SignUpForm, CheckoutForm
-from .models import MysteryBox, Product, Order, OrderItem
+from .models import MysteryBox, Product, Order, OrderItem, PaymentAttempt
 from .cart import Cart
 from .emails import send_order_confirmation_email
+
+logger = logging.getLogger(__name__)
 
 
 def signup_view(request):
@@ -285,10 +290,12 @@ def checkout(request):
 
 @login_required
 def payment_initiate(request, order_id):
-    """Shows the payment page: Paystack's inline popup when PAYSTACK_PUBLIC_KEY
-    is set, otherwise the manual MoMo instructions. Orders are only ever marked
-    Paid by a verified Paystack webhook or by the store owner in the admin
-    ("Mark as Paid"), never by a customer-reachable URL."""
+    """Shows the payment page: online payment through Moolre when its keys are
+    set (with manual MoMo kept underneath as a backup), else Paystack's popup
+    when PAYSTACK_PUBLIC_KEY is set, else the manual MoMo instructions. Orders
+    are only ever marked Paid after the server has confirmed the payment with
+    the gateway, or by the store owner in the admin ("Mark as Paid"), never by
+    a customer-reachable URL."""
     import os
     order = get_object_or_404(Order, id=order_id, user=request.user)
 
@@ -306,6 +313,7 @@ def payment_initiate(request, order_id):
         'paystack_public_key': paystack_public_key,
         'amount_pesewas': amount_pesewas,
         'user_email': request.user.email,
+        'moolre_enabled': moolre.is_configured(),
         'momo_number':  django_settings.MOMO_NUMBER,
         'momo_name':    django_settings.MOMO_NAME,
         'momo_network': django_settings.MOMO_NETWORK,
@@ -316,6 +324,7 @@ def payment_initiate(request, order_id):
 import json
 import hmac
 import hashlib
+import logging
 from django.views.decorators.csrf import csrf_exempt
 from django.http import HttpResponse
 
@@ -372,6 +381,101 @@ def paystack_webhook(request):
             pass  # Already paid or reference not found — safe to ignore
 
     return HttpResponse(status=200)
+
+
+@login_required
+@require_POST
+def moolre_start(request, order_id):
+    """Sends the customer to Moolre's secure checkout page for this order. The
+    amount always comes from the order in our database, never from the browser."""
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    if order.status == 'PAID':
+        return redirect('order_confirmation', order_id=order.id)
+    if order.status != 'PENDING':
+        messages.error(request, "This order can't be paid any more.")
+        return redirect('order_history')
+    if not moolre.is_configured():
+        messages.error(request, "Online payment isn't available right now. "
+                                "Please pay manually using the instructions below.")
+        return redirect('payment_initiate', order_id=order.id)
+    try:
+        url = payments.checkout_url_for(request, order)
+    except moolre.MoolreError:
+        messages.error(request, "We couldn't start the online payment just now. Please try again "
+                                "in a moment, or pay manually using the instructions below.")
+        return redirect('payment_initiate', order_id=order.id)
+    return redirect(url)
+
+
+@login_required
+def moolre_return(request, order_id):
+    """Where Moolre sends the customer back to after the checkout page. Coming
+    back proves nothing, so we ask Moolre what happened before saying anything."""
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    if order.status == 'PENDING' and moolre.is_configured():
+        for attempt in order.payment_attempts.filter(status='STARTED')[:3]:
+            try:
+                if payments.confirm_attempt(attempt) == 'paid':
+                    break
+            except moolre.MoolreError:
+                continue
+        order.refresh_from_db()
+
+    if order.status == 'PAID':
+        messages.success(request, f"Payment confirmed! Order #{order.id} is now paid.")
+    elif (order.payment_attempts.filter(status='FAILED').exists()
+          and not order.payment_attempts.filter(status='STARTED').exists()):
+        messages.error(request, "The payment didn't go through. You can try again, "
+                                "or pay manually using the instructions below.")
+        return redirect('payment_initiate', order_id=order.id)
+    else:
+        messages.info(request, "Thank you! We're confirming your payment. Your order is reserved, "
+                               "and this page will show it as paid as soon as the payment is confirmed.")
+    return redirect('order_confirmation', order_id=order.id)
+
+
+@csrf_exempt
+@require_POST
+def moolre_callback(request):
+    """Moolre's notification that a payment succeeded or failed.
+
+    It is not trusted: if it is signed we check the signature, but whatever it
+    claims, an order is only marked paid after we have asked Moolre ourselves
+    (see payments.confirm_attempt). Answering 200 tells Moolre we are done;
+    503 asks it to try again later (it retries over several days). It must be
+    answered directly at this exact address: Moolre refuses redirects."""
+    raw = request.body
+    secret = moolre.webhook_secret()
+    if secret:
+        if not moolre.verify_signature(raw, request.headers.get('X-Moolre-Signature', ''), secret):
+            logger.warning('Moolre callback refused: bad or missing signature')
+            return HttpResponse(status=400)
+    else:
+        logger.info('Moolre callback accepted without a signature check (MOOLRE_WEBHOOK_SECRET is not set)')
+
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return HttpResponse(status=400)
+    if not isinstance(payload, dict):
+        return HttpResponse(status=400)
+
+    if payload.get('event') == 'webhook.test' or payload.get('code') == 'WHT00':
+        return HttpResponse(status=200)              # a test sent from Moolre's dashboard
+
+    data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
+    reference = str(data.get('externalref') or '')
+    attempt = PaymentAttempt.objects.filter(reference=reference).first() if reference else None
+    if attempt is None:
+        return HttpResponse(status=200)              # not one of ours; nothing to do
+
+    if not moolre.is_configured():
+        return HttpResponse(status=503)
+    try:
+        result = payments.confirm_attempt(attempt)
+    except moolre.MoolreError:
+        return HttpResponse(status=503)
+    return HttpResponse(status=503 if result == 'pending' else 200)
 
 
 @login_required

@@ -362,3 +362,31 @@ class OrderItem(models.Model):
     @property
     def subtotal(self):
         return self.unit_price * self.quantity
+
+
+class PaymentAttempt(models.Model):
+    """One try at paying an order online (through Moolre). The reference is ours
+    and unique; Moolre sends it back so a payment can be matched to its order.
+    Kept as a record so the owner can see what happened."""
+
+    STATUS_CHOICES = [
+        ('STARTED', 'Started'),
+        ('PAID', 'Paid'),
+        ('FAILED', 'Failed'),
+        ('REVIEW', 'Needs review'),
+    ]
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='payment_attempts')
+    reference = models.CharField(max_length=64, unique=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    checkout_url = models.URLField(max_length=500, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='STARTED')
+    provider_transaction_id = models.CharField(max_length=100, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.reference} ({self.get_status_display()})'

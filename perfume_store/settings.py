@@ -254,6 +254,11 @@ LOGIN_URL = 'login'
 # Store branding — change this one line to rename the store everywhere
 SITE_NAME = 'Aromallure'
 
+# The site's public address: Moolre is given it for the payment callback and
+# for sending customers back after paying. Empty in local development (the
+# address of the running server is used instead).
+SITE_URL = os.environ.get('SITE_URL', '' if DEBUG else 'https://aromallure.store')
+
 # Link previews: resize Cloudinary photos to 1200x630 for WhatsApp/Instagram/etc.
 # cards (see shop/sharing.py). Set SHARE_PREVIEW_RESIZE=False to use the original
 # photo URL instead.

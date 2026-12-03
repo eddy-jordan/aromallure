@@ -6,5 +6,6 @@ whitenoise==6.9.0
 gunicorn==23.0.0
 python-dotenv==1.0.1
 resend==2.32.2
+requests>=2.32,<3
 cloudinary>=1.36.0
 django-cloudinary-storage>=0.3.0
