@@ -2815,3 +2815,23 @@ button.share-action[hidden] { display: none; }
 .manual-backup { margin-top: 1.6rem; border-top: 1px solid var(--gold-soft); padding-top: 1rem; }
 .manual-backup summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; }
 .manual-backup[open] summary { margin-bottom: 1rem; }
+
+/* ── Season's Greetings lettering ───────────────────────────────────────── */
+/* A flowing script for the greeting only. It is large because script looks
+   smaller than ordinary type, and it overrides the smaller phone heading size. */
+.hero-title.hero-title--script {
+  font-family: 'Great Vibes', 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 9vw, 5rem) !important;
+  line-height: 1.1;
+  letter-spacing: 0;
+  margin: 0.4rem 0 0.9rem;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+.entrance-sale-name.entrance-sale-name--script {
+  font-family: 'Great Vibes', 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 10vw, 4rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}

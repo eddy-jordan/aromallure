@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="{{ share.image|default:share_default_image }}">
   {% endwith %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
   <script>
     (function () {
@@ -79,7 +79,7 @@
     {% elif season == 'christmas' %}
     <div class="entrance-sale">
       <span class="entrance-sale-rule"></span>
-      <span class="entrance-sale-name">Merry Christmas</span>
+      <span class="entrance-sale-name entrance-sale-name--script">Season’s Greetings</span>
       <span class="entrance-sale-rule"></span>
       <span class="entrance-sale-when">From all of us</span>
     </div>
@@ -97,7 +97,7 @@
   </div>
   {% else %}
   <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% endif %}">
-    <em><strong>{% if season == 'christmas' %}Merry Christmas &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
+    <em><strong>{% if season == 'christmas' %}Season’s Greetings &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
   </div>
   {% endif %}
 
