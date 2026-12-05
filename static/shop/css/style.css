@@ -2835,3 +2835,16 @@ button.share-action[hidden] { display: none; }
   letter-spacing: 0.02em;
   text-transform: none;
 }
+
+/* ── The logo mark in the header ────────────────────────────────────────── */
+/* Brighter gold on dark headers (the default, and the green Christmas header
+   in both themes), the logo's own colours on the light header. */
+.brand-logo--on-light { display: none; }
+[data-theme="light"]:not([data-season="christmas"]) .brand-logo--on-light { display: block; }
+[data-theme="light"]:not([data-season="christmas"]) .brand-logo--on-dark { display: none; }
+
+/* The new mark is cropped tighter than the old one, so it is drawn a little taller. */
+.brand-logo { height: 3rem; }
+@media (max-width: 768px) {
+  .brand-logo { height: 2.2rem !important; }
+}

@@ -41,8 +41,9 @@ def preview_image(url):
 
 
 def default_image(request):
-    """The logo, used when a page has no better picture."""
-    return request.build_absolute_uri(static('shop/img/logo-full.png'))
+    """The logo (on white, in the 1200x630 shape link previews use), shown when
+    a page has no better picture."""
+    return request.build_absolute_uri(static('shop/img/logo-share.jpg'))
 
 
 def _money(value):

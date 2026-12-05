@@ -66,7 +66,7 @@
     <span class="curtain curtain--left"></span>
     <span class="curtain curtain--right"></span>
     <div class="splash-logo-wrap">
-      <img src="{% static 'shop/img/logo-full.png' %}" alt="" class="entrance-logo-img">
+      <img src="{% static 'shop/img/logo-full-dark.png' %}" alt="" class="entrance-logo-img">
     </div>
     <span class="entrance-line"></span>
     {% if sale %}
@@ -105,7 +105,9 @@
   <nav class="navbar sticky-nav">
     <!-- Brand: always left -->
     <a href="{% url 'product_list' %}" class="brand">
-      <img src="{% static 'shop/img/logo-icon.png' %}" alt="" class="brand-logo" width="124" height="42">
+      {# Two versions of the same mark: brighter gold for dark headers, the original colours for light ones (see style.css). #}
+      <img src="{% static 'shop/img/logo-icon-dark.png' %}" alt="" class="brand-logo brand-logo--on-dark" width="238" height="150">
+      <img src="{% static 'shop/img/logo-icon-light.png' %}" alt="" class="brand-logo brand-logo--on-light" width="238" height="150">
       <span>{{ store_name|upper }}</span>
     </a>
 
