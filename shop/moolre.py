@@ -16,8 +16,14 @@ dashboard), never in the code, and are never written to logs or pages:
                          (defaults to the store's own email address)
   MOOLRE_WEBHOOK_SECRET  optional but recommended: the wallet secret, used to
                          check the signature on callbacks
+  MOOLRE_ENABLED         the on/off switch: set it to "true" to offer online
+                         payment to customers. Anything else, or leaving it out,
+                         keeps the Pay button hidden.
 
-Online payment switches on only when the first three are set.
+Customers are offered online payment only when the first three are set AND
+MOOLRE_ENABLED is true. The keys alone are never enough, so a payment method
+can't go live by accident. Payments that were already started are still
+settled while it is off: the callback and the return page need only the keys.
 """
 import hashlib
 import hmac
@@ -58,6 +64,12 @@ def _env(name):
 
 def is_configured():
     return all(_env(name) for name in ('MOOLRE_USERNAME', 'MOOLRE_PUBLIC_KEY', 'MOOLRE_ACCOUNT_NUMBER'))
+
+
+def is_enabled():
+    """Whether customers are offered online payment: the keys are set and the
+    owner has switched it on with MOOLRE_ENABLED=true."""
+    return is_configured() and _env('MOOLRE_ENABLED').lower() in ('1', 'true', 'yes', 'on')
 
 
 def webhook_secret():

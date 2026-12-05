@@ -313,7 +313,7 @@ def payment_initiate(request, order_id):
         'paystack_public_key': paystack_public_key,
         'amount_pesewas': amount_pesewas,
         'user_email': request.user.email,
-        'moolre_enabled': moolre.is_configured(),
+        'moolre_enabled': moolre.is_enabled(),
         'momo_number':  django_settings.MOMO_NUMBER,
         'momo_name':    django_settings.MOMO_NAME,
         'momo_network': django_settings.MOMO_NETWORK,
@@ -394,7 +394,7 @@ def moolre_start(request, order_id):
     if order.status != 'PENDING':
         messages.error(request, "This order can't be paid any more.")
         return redirect('order_history')
-    if not moolre.is_configured():
+    if not moolre.is_enabled():
         messages.error(request, "Online payment isn't available right now. "
                                 "Please pay manually using the instructions below.")
         return redirect('payment_initiate', order_id=order.id)
