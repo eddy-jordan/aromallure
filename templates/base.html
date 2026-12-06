@@ -23,6 +23,10 @@
   <meta name="twitter:description" content="{{ desc }}">
   <meta name="twitter:image" content="{{ share.image|default:share_default_image }}">
   {% endwith %}
+  {# The little icon in the browser tab, bookmarks and a phone's home screen. #}
+  <link rel="icon" href="{% static 'shop/img/favicon.ico' %}" sizes="48x48">
+  <link rel="icon" type="image/png" href="{% static 'shop/img/favicon-32.png' %}" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'shop/img/apple-touch-icon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">

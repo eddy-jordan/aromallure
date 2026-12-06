@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 from shop.admin_site import aromallure_admin
 
 urlpatterns = [
@@ -27,6 +27,11 @@ urlpatterns = [
     path('robots.txt', TemplateView.as_view(
         template_name='robots.txt',
         content_type='text/plain'
+    )),
+    # Browsers ask for /favicon.ico by itself (even on pages with no <head>).
+    path('favicon.ico', RedirectView.as_view(
+        url=settings.STATIC_URL + 'shop/img/favicon.ico',
+        permanent=False,
     )),
     path('', include('shop.urls')),
 ]
