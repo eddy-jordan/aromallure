@@ -7,10 +7,14 @@ including those that block SMTP ports.
 Set RESEND_API_KEY and EMAIL_FROM in your .env file locally,
 and in Render's environment variables dashboard for production.
 """
+import logging
 import os
 import resend
 from django.template.loader import render_to_string
 from django.conf import settings
+from django.urls import NoReverseMatch, reverse
+
+logger = logging.getLogger('shop')
 
 
 def send_order_confirmation_email(order):
@@ -39,3 +43,72 @@ def send_order_confirmation_email(order):
         "text":    text_body,
         "html":    html_body,
     })
+
+
+# What each owner alert says. Kept in one place so the wording is easy to change.
+_ALERTS = {
+    'placed': ('New order', 'A customer has placed an order.'),
+    'paid': ('Paid', 'This order has been paid online and is ready to prepare.'),
+    'review': ('Payment needs checking',
+               'Money arrived for this order, but it could not be marked Paid '
+               'automatically (the amount or the order status did not match). '
+               'Please check it in the admin and in the Moolre wallet.'),
+}
+
+
+def send_owner_alert(order, kind):
+    """Email the shop owner(s) about an order, so nobody has to keep the admin
+    open. kind is 'placed' (a new order), 'paid' (paid online) or 'review' (a
+    payment that needs a human look).
+
+    This must never get in the way of the customer: it does nothing when no
+    addresses are set, and any failure is logged and swallowed."""
+    try:
+        recipients = list(getattr(settings, 'ORDER_ALERT_EMAILS', []))
+        api_key = os.environ.get('RESEND_API_KEY', '')
+        if not recipients or not api_key or kind not in _ALERTS:
+            return
+
+        label, message = _ALERTS[kind]
+        lines = [f'{item.quantity} x {item.product_name}  (GH₵{item.subtotal})'
+                 for item in order.items.all()]
+        method = order.get_payment_method_display()
+        if kind == 'placed' and order.payment_method == 'MOMO':
+            message += (' If they pay by manual Mobile Money, check the MoMo app before '
+                        'marking it Paid. If they pay online, you will get a separate '
+                        '"Paid" email once it goes through.')
+
+        admin_path = ''
+        try:
+            admin_path = reverse('aromallure_admin:shop_order_change', args=[order.pk])
+        except NoReverseMatch:
+            pass
+        link = (getattr(settings, 'SITE_URL', '').rstrip('/') + admin_path) if admin_path else ''
+
+        body = '\n'.join([
+            f'{label}: order #{order.pk}',
+            '=' * 40,
+            message,
+            '',
+            'ITEMS',
+            *lines,
+            f'TOTAL: GH₵{order.total_price}',
+            '',
+            f'Status: {order.get_status_display()}   Payment: {method}',
+            '',
+            'CUSTOMER',
+            order.full_name,
+            order.phone_number,
+            order.shipping_address,
+            *(['', f'Open the order: {link}'] if link else []),
+        ])
+
+        resend.api_key = api_key
+        resend.Emails.send({
+            'from': settings.DEFAULT_FROM_EMAIL,
+            'to': recipients,
+            'subject': f'{label}: order #{order.pk} · GH₵{order.total_price}',
+            'text': body,
+        })
+    except Exception:
+        logger.exception('Could not send the "%s" alert for order #%s', kind, getattr(order, 'pk', '?'))

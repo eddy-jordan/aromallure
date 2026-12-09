@@ -283,6 +283,14 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 ) if _resend_key else f'{SITE_NAME} <noreply@aromallure.store>'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
+# Who is emailed when an order comes in (separate addresses with commas), set
+# as ORDER_ALERT_EMAILS in Render. Empty means no alerts. See shop/emails.py.
+ORDER_ALERT_EMAILS = [
+    address.strip()
+    for address in os.environ.get('ORDER_ALERT_EMAILS', '').split(',')
+    if address.strip()
+]
+
 # ── Production security settings ────────────────────────────────────────────
 # These are only applied when DEBUG=False (i.e. on Render, not locally).
 if not DEBUG:

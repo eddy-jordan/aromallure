@@ -16,7 +16,7 @@ from .sharing import box_share, brand_share, product_share
 from .forms import SignUpForm, CheckoutForm
 from .models import MysteryBox, Product, Order, OrderItem, PaymentAttempt
 from .cart import Cart
-from .emails import send_order_confirmation_email
+from .emails import send_order_confirmation_email, send_owner_alert
 
 logger = logging.getLogger(__name__)
 
@@ -274,6 +274,8 @@ def checkout(request):
 
                 order.recalculate_total()
                 request.session['pending_order_id'] = order.id
+
+            send_owner_alert(order, 'placed')
 
             # Clear the cart immediately after the order is placed —
             # for manual MoMo, payment happens offline so we can't

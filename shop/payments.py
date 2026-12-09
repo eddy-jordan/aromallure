@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from . import moolre
-from .emails import send_order_confirmation_email
+from .emails import send_order_confirmation_email, send_owner_alert
 from .models import Order, PaymentAttempt
 
 logger = logging.getLogger('shop')
@@ -79,6 +79,7 @@ def confirm_attempt(attempt):
         return 'pending'
 
     just_paid = False
+    review_order = None
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=attempt.order_id)
         attempt = PaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
@@ -95,22 +96,29 @@ def confirm_attempt(attempt):
             reason = (f'order is {order.status}' if order.status != 'PENDING'
                       else f'paid {status.amount} but the order total is {order.total_price}')
             logger.error('Moolre payment %s needs review: %s (order #%s)', attempt.reference, reason, order.id)
+            if attempt.status != 'REVIEW':
+                review_order = order   # tell the owner once, not on every repeat callback
             attempt.status = 'REVIEW'
             attempt.provider_transaction_id = status.transaction_id
             attempt.save(update_fields=['status', 'provider_transaction_id', 'updated_at'])
-            return 'review'
+            outcome = 'review'
+        else:
+            order.status = 'PAID'
+            order.payment_reference = f'MOOLRE-{status.transaction_id or attempt.reference}'[:100]
+            order.save(update_fields=['status', 'payment_reference', 'updated_at'])
+            attempt.status = 'PAID'
+            attempt.provider_transaction_id = status.transaction_id
+            attempt.save(update_fields=['status', 'provider_transaction_id', 'updated_at'])
+            just_paid = True
+            outcome = 'paid'
 
-        order.status = 'PAID'
-        order.payment_reference = f'MOOLRE-{status.transaction_id or attempt.reference}'[:100]
-        order.save(update_fields=['status', 'payment_reference', 'updated_at'])
-        attempt.status = 'PAID'
-        attempt.provider_transaction_id = status.transaction_id
-        attempt.save(update_fields=['status', 'provider_transaction_id', 'updated_at'])
-        just_paid = True
-
+    # Emails go out after the database work is finished and the row lock released.
+    if review_order is not None:
+        send_owner_alert(review_order, 'review')
     if just_paid:
         try:
             send_order_confirmation_email(order)
         except Exception:
             logger.exception('Order #%s is paid but its confirmation email failed', order.id)
-    return 'paid'
+        send_owner_alert(order, 'paid')
+    return outcome

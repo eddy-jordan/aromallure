@@ -20,6 +20,8 @@ services:
         sync: false
       - key: EMAIL_FROM
         value: "Aromallure <hello@aromallure.store>"
+      - key: ORDER_ALERT_EMAILS
+        sync: false
       - key: CLOUDINARY_URL
         sync: false
       - key: PAYSTACK_PUBLIC_KEY
