@@ -61,7 +61,7 @@
     <span class="lux-glow lux-glow--bottom"></span>
     <span class="lux-mirror"></span>
     <span class="lux-sweep"></span>
-    {% if season == 'christmas' %}<span class="lux-snow" data-snow></span>{% endif %}
+    {% if season == 'christmas' %}<span class="lux-snow" data-snow></span>{% elif season == 'newyear' %}<span class="lux-snow lux-confetti" data-confetti></span>{% endif %}
   </div>
 
   {% if is_home %}
@@ -87,6 +87,13 @@
       <span class="entrance-sale-rule"></span>
       <span class="entrance-sale-when">From all of us</span>
     </div>
+    {% elif season == 'newyear' %}
+    <div class="entrance-sale">
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-name entrance-sale-name--script">Happy New Year</span>
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-when">Here’s to a beautiful year</span>
+    </div>
     {% endif %}
   </div>
   {% endif %}
@@ -100,8 +107,8 @@
     {% include 'shop/_bf_countdown.html' with compact=True %}
   </div>
   {% else %}
-  <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% endif %}">
-    <em><strong>{% if season == 'christmas' %}Season’s Greetings &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
+  <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% elif season == 'newyear' %} announce-strip--newyear{% endif %}">
+    <em><strong>{% if season == 'christmas' %}Season’s Greetings &middot; {% elif season == 'newyear' %}Happy New Year &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
   </div>
   {% endif %}
 
@@ -189,7 +196,7 @@
         </a>
       {% endif %}
     </div>
-    {% if season == 'christmas' %}<div class="xmas-lights" data-lights aria-hidden="true"></div>{% endif %}
+    {% if season == 'christmas' %}<div class="xmas-lights" data-lights aria-hidden="true"></div>{% elif season == 'newyear' %}<div class="xmas-lights xmas-lights--stars" data-lights aria-hidden="true"></div>{% endif %}
   </nav>
 
   {% if messages %}
@@ -529,6 +536,54 @@
     })();
   </script>
 
+{% if season == 'newyear' %}
+<script>
+  // Soft gold, silver and champagne confetti drifting down behind the page for
+  // the New Year look (only transform is animated). Skipped for visitors who
+  // ask for reduced motion.
+  (function () {
+    var layer = document.querySelector('[data-confetti]');
+    if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    var colours = light
+      ? ['#C9A227', '#B8860B', '#9AA3B8', '#2A3570', '#E2C15A']
+      : ['#E7C45A', '#F6E7B4', '#D9DEEA', '#8FA2FF', '#C9A227'];
+    var count = window.innerWidth < 640 ? 18 : 34;
+    for (var i = 0; i < count; i++) {
+      var bit = document.createElement('i');
+      var seconds = 12 + Math.random() * 14;
+      bit.style.setProperty('--l', (Math.random() * 100).toFixed(1) + '%');
+      bit.style.setProperty('--s', (5 + Math.random() * 6).toFixed(1) + 'px');
+      bit.style.setProperty('--o', (0.5 + Math.random() * 0.45).toFixed(2));
+      bit.style.setProperty('--c', colours[Math.floor(Math.random() * colours.length)]);
+      bit.style.setProperty('--d', seconds.toFixed(1) + 's');
+      bit.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
+      bit.style.setProperty('--x', Math.round(Math.random() * 160 - 80) + 'px');
+      bit.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+      layer.appendChild(bit);
+    }
+  })();
+</script>
+{% endif %}
+{% if season == 'christmas' or season == 'newyear' %}
+<script>
+  // A string of twinkling gold lights under the header (stars for the New Year
+  // look). The bulbs only twinkle for visitors who haven't asked for reduced
+  // motion.
+  (function () {
+    var wire = document.querySelector('[data-lights]');
+    if (!wire) return;
+    var count = Math.max(8, Math.round(window.innerWidth / 36));
+    for (var i = 0; i < count; i++) {
+      var bulb = document.createElement('i');
+      bulb.style.left = ((i + 0.5) / count * 100).toFixed(2) + '%';
+      bulb.style.top = Math.round(4 + 4 * Math.abs(Math.sin(i * 0.8))) + 'px';
+      bulb.style.setProperty('--dl', '-' + ((i % 6) * 0.45).toFixed(2) + 's');
+      wire.appendChild(bulb);
+    }
+  })();
+</script>
+{% endif %}
 {% if season == 'christmas' %}
 <script>
   // Gentle snow behind the page for the Christmas look: a few soft flakes
@@ -548,22 +603,6 @@
       flake.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
       flake.style.setProperty('--x', Math.round(Math.random() * 120 - 60) + 'px');
       layer.appendChild(flake);
-    }
-  })();
-</script>
-<script>
-  // A string of twinkling gold lights under the header for the Christmas look.
-  // The bulbs only twinkle for visitors who haven't asked for reduced motion.
-  (function () {
-    var wire = document.querySelector('[data-lights]');
-    if (!wire) return;
-    var count = Math.max(8, Math.round(window.innerWidth / 36));
-    for (var i = 0; i < count; i++) {
-      var bulb = document.createElement('i');
-      bulb.style.left = ((i + 0.5) / count * 100).toFixed(2) + '%';
-      bulb.style.top = Math.round(4 + 4 * Math.abs(Math.sin(i * 0.8))) + 'px';
-      bulb.style.setProperty('--dl', '-' + ((i % 6) * 0.45).toFixed(2) + 's');
-      wire.appendChild(bulb);
     }
   })();
 </script>

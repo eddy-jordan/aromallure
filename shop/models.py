@@ -60,6 +60,7 @@ class Season(models.Model):
 
     THEME_CHOICES = [
         ('christmas', 'Christmas (green and gold)'),
+        ('newyear', 'New Year (midnight and gold)'),
     ]
 
     name = models.CharField(

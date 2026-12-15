@@ -2770,7 +2770,9 @@ button.share-action[hidden] { display: none; }
    both themes. The veil is green while the Christmas look is on. */
 :root { --veil: 10, 8, 6; }
 [data-season="christmas"] { --veil: 6, 20, 14; }
+[data-season="newyear"] { --veil: 6, 8, 26; }
 .hero--photo { background: #0A1812; }
+[data-season="newyear"] .hero--photo { background: #080A18; }
 .hero-photos { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .hero-photos::after {
   content: ''; position: absolute; inset: 0;
@@ -2837,14 +2839,185 @@ button.share-action[hidden] { display: none; }
 }
 
 /* ── The logo mark in the header ────────────────────────────────────────── */
-/* Brighter gold on dark headers (the default, and the green Christmas header
-   in both themes), the logo's own colours on the light header. */
+/* Brighter gold on dark headers (the default, and the green Christmas and
+   navy New Year headers in both themes), the logo's own colours on the light header. */
 .brand-logo--on-light { display: none; }
-[data-theme="light"]:not([data-season="christmas"]) .brand-logo--on-light { display: block; }
-[data-theme="light"]:not([data-season="christmas"]) .brand-logo--on-dark { display: none; }
+[data-theme="light"]:not([data-season="christmas"]):not([data-season="newyear"]) .brand-logo--on-light { display: block; }
+[data-theme="light"]:not([data-season="christmas"]):not([data-season="newyear"]) .brand-logo--on-dark { display: none; }
 
 /* The new mark is cropped tighter than the old one, so it is drawn a little taller. */
 .brand-logo { height: 3rem; }
 @media (max-width: 768px) {
   .brand-logo { height: 2.2rem !important; }
 }
+
+
+/* ── New Year look: midnight and gold ───────────────────────────────────── */
+/* Switched on by <html data-season="newyear"> (see the Season model). Like the
+   Christmas look: the header and footer stay deep navy in both themes, the page
+   gets its own dark and light palettes, gold confetti drifts behind the page,
+   and a row of twinkling stars hangs under the header. */
+[data-season="newyear"]:not([data-theme="light"]) {
+  --bg: #080A18;
+  --panel: #11152B;
+  --bottle-bg-start: #11152B;
+  --bottle-bg-end: #0B0E20;
+  --lux-glow-b: rgba(96, 110, 220, 0.24);
+}
+[data-season="newyear"][data-theme="light"] {
+  --bg: #F7F2E8;
+  --panel: #FFFFFF;
+  --bottle-bg-start: #F0E7D4;
+  --bottle-bg-end: #E6DABF;
+  --lux-glow-b: rgba(201, 162, 39, 0.22);
+}
+
+/* Confetti instead of snow: small slips that tumble as they fall. */
+.lux-confetti i {
+  width: var(--s); height: calc(var(--s) * 0.45); border-radius: 1px;
+  background: var(--c, #E7C45A);
+  animation-name: lux-confetti-fall;
+}
+@keyframes lux-confetti-fall { to { transform: translate3d(var(--x), 112vh, 0) rotate(var(--r, 360deg)); } }
+
+/* Top strip */
+[data-season="newyear"] .announce-strip.announce-strip--newyear { background: #1A2358; color: #F2DC94; }
+
+/* Greeting banner (shown when no sale is running) */
+[data-season="newyear"] .hero.hero--newyear {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.24), transparent 62%),
+    linear-gradient(180deg, #060818 0%, #0E1434 100%);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.5);
+}
+[data-season="newyear"] .hero--newyear .hero-title { color: #fff; }
+[data-season="newyear"] .hero--newyear .hero-sub { color: #CDD2E6; }
+[data-season="newyear"] .hero--newyear .label-small { color: #E7C45A; letter-spacing: 0.22em; }
+[data-season="newyear"][data-theme="light"] .hero.hero--newyear {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.30), transparent 62%),
+    linear-gradient(180deg, #FFFCF3 0%, #F0E6CF 100%);
+  border-bottom-color: rgba(26, 35, 88, 0.3);
+}
+[data-season="newyear"][data-theme="light"] .hero--newyear .hero-title { color: #141B45; }
+[data-season="newyear"][data-theme="light"] .hero--newyear .hero-sub { color: #444A6B; }
+[data-season="newyear"][data-theme="light"] .hero--newyear .label-small { color: #735607; }
+
+/* Sale price tags pick up the navy */
+[data-season="newyear"] .badge.badge-sale { background: #141B45; }
+
+/* Entrance curtains: midnight velvet instead of black */
+[data-season="newyear"] .entrance-overlay::before {
+  background:
+    linear-gradient(90deg, #8c7116, #E7C45A 22%, #C9A227 50%, #E7C45A 78%, #8c7116) bottom / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0, transparent 4.6%, rgba(0, 0, 0, 0.18) 9.2%, transparent 10.4%),
+    linear-gradient(180deg, #05071A 0%, #141C4A 48%, #060818 100%);
+}
+[data-season="newyear"] .curtain {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 16%, transparent 78%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(90deg, #050717 0, #1B2560 4.6%, #050717 9.2%, #050717 10.4%);
+}
+
+/* Header and footer: deep navy in both themes (same trick as Christmas: re-point
+   the colour variables inside them so every existing rule follows). */
+[data-season="newyear"] .sticky-nav,
+[data-season="newyear"] .site-footer {
+  --bg: #121A40;
+  --panel: #11152B;
+  --cream: #F4EDE2;
+  --muted: #C4C8DC;
+  --gold: #E7C45A;
+  --gold-rgb: 231, 196, 90;
+  --gold-soft: rgba(231, 196, 90, 0.4);
+  background: #121A40;
+  color: #F4EDE2;
+}
+[data-season="newyear"] .site-footer { border-top-color: rgba(231, 196, 90, 0.5); }
+
+/* Twinkling stars under the header instead of round bulbs */
+.xmas-lights--stars { filter: drop-shadow(0 0 3px rgba(255, 214, 110, 0.75)); }
+.xmas-lights--stars i {
+  width: 11px; height: 11px; border-radius: 0; box-shadow: none;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+/* Navy touches */
+[data-season="newyear"] .brand-chip.is-current,
+[data-season="newyear"] .brand-chip.is-current:hover {
+  background: #1A2358; border-color: #1A2358; color: #F2DC94;
+}
+[data-season="newyear"][data-theme="light"] .brand-chip:hover { border-color: #1A2358; color: #1A2358; }
+[data-season="newyear"][data-theme="light"] .catalog-header h2,
+[data-season="newyear"][data-theme="light"] .detail-info h1,
+[data-season="newyear"][data-theme="light"] .related-title,
+[data-season="newyear"][data-theme="light"] .page-container > h1,
+[data-season="newyear"][data-theme="light"] .auth-container h1 { color: #141B45; }
+[data-season="newyear"]:not([data-theme="light"]) .why-strip { background: rgba(96, 110, 220, 0.10); }
+[data-season="newyear"][data-theme="light"] .why-strip { background: rgba(26, 35, 88, 0.06); }
+
+/* A gold sparkle on the top-right corner of every product card */
+[data-season="newyear"] .product-card { position: relative; overflow: visible; }
+[data-season="newyear"] main { overflow-x: clip; }
+[data-season="newyear"] .product-card::before {
+  content: ''; position: absolute; top: -13px; right: -9px; width: 30px; height: 30px;
+  z-index: 4; pointer-events: none;
+  background: linear-gradient(135deg, #FFF3C4 0%, #E7C45A 52%, #B8860B 100%);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  transition: transform 0.35s ease;
+}
+[data-season="newyear"] .product-card:hover::before { transform: rotate(45deg) scale(1.15); }
+[data-season="newyear"] .product-thumb .badge-out { top: 2.2rem; }
+@media (max-width: 900px) {
+  [data-season="newyear"] .product-card::before { right: -4px; }
+}
+@media (max-width: 640px) {
+  [data-season="newyear"] .product-card::before { top: -10px; width: 24px; height: 24px; }
+  [data-season="newyear"] .product-thumb .badge-out { top: 1.9rem; }
+}
+
+/* Sale banner and top strip in the New Year colours, as for Christmas */
+[data-season="newyear"] .hero.hero--bf {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.22), transparent 62%),
+    linear-gradient(180deg, #060818 0%, #0E1434 100%);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.5);
+}
+[data-season="newyear"] .hero--bf .hero-sub,
+[data-season="newyear"] .hero--bf .bf-hero-label { color: #CDD2E6; }
+[data-season="newyear"] .hero--bf .bf-unit b { background: #080A18; border-color: rgba(231, 196, 90, 0.5); }
+[data-season="newyear"][data-theme="light"] .hero.hero--bf {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201, 162, 39, 0.28), transparent 62%),
+    linear-gradient(180deg, #FFFCF3 0%, #F0E6CF 100%);
+  border-bottom-color: rgba(26, 35, 88, 0.3);
+}
+[data-season="newyear"][data-theme="light"] .hero--bf .hero-title { color: #141B45; }
+[data-season="newyear"][data-theme="light"] .hero--bf .hero-sub,
+[data-season="newyear"][data-theme="light"] .hero--bf .bf-hero-label,
+[data-season="newyear"][data-theme="light"] .hero--bf .bf-unit i { color: #444A6B; }
+[data-season="newyear"][data-theme="light"] .hero--bf .bf-unit b {
+  background: #FFFFFF; color: #1A2358; border-color: rgba(26, 35, 88, 0.35);
+}
+[data-season="newyear"] .bf-strip,
+[data-season="newyear"][data-theme="light"] .bf-strip {
+  background: #1A2358; color: #F2DC94; border-bottom-color: rgba(231, 196, 90, 0.4);
+}
+[data-season="newyear"] .bf-strip .bf-countdown--compact .bf-unit b,
+[data-season="newyear"][data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit b {
+  background: #121A40; color: #fff; border-color: rgba(231, 196, 90, 0.55);
+}
+[data-season="newyear"] .bf-strip .bf-countdown--compact .bf-unit i,
+[data-season="newyear"][data-theme="light"] .bf-strip .bf-countdown--compact .bf-unit i { color: #E7C45A; opacity: 0.9; }
+
+/* With background photos the words are light in both themes (as for every other
+   look), so they win over the navy lettering the light theme uses on a plain banner. */
+html[data-season="newyear"] .hero.hero--photo .hero-title { color: #fff; }
+html[data-season="newyear"] .hero.hero--photo .hero-sub,
+html[data-season="newyear"] .hero.hero--photo .bf-hero-label { color: #EEE8DA; }
+html[data-season="newyear"] .hero.hero--photo .label-small,
+html[data-season="newyear"] .hero.hero--photo .bf-eyebrow { color: #F2DC94; }
+html[data-season="newyear"] .hero.hero--photo .bf-unit b {
+  background: rgba(6, 8, 26, 0.78); color: #E7C45A; border-color: rgba(231, 196, 90, 0.55);
+}
+html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
