@@ -1,8 +1,12 @@
-{% if brands %}
-<nav class="brand-strip" aria-label="Shop by brand" data-brand-strip data-reveal>
+{% if brands or category_chips %}
+<nav class="brand-strip" aria-label="Shop by brand" data-brand-strip{% if not current_brand %} data-collection-strip{% endif %} data-reveal>
   <span class="label-small brand-strip-label">Shop by brand</span>
   <div class="brand-strip-chips">
-    <a href="{% url 'product_list' %}#collection" class="brand-chip{% if not current_brand %} is-current{% endif %}"{% if not current_brand %} aria-current="page"{% endif %}>All</a>
+    <a href="{% url 'product_list' %}#collection" data-chip-all class="brand-chip{% if not current_brand and not f.category %} is-current{% endif %}"{% if not current_brand and not f.category %} aria-current="page"{% endif %}>All</a>
+    {# A category (Designer / Niche) stands in for its brands: they are found here, not one by one below. #}
+    {% for c in category_chips %}
+    <a href="{% url 'product_list' %}?category={{ c.value }}#collection" data-chip-category="{{ c.value }}" class="brand-chip{% if not current_brand and f.category == c.value %} is-current{% endif %}"{% if not current_brand and f.category == c.value %} aria-current="page"{% endif %}>{{ c.name }} <span class="brand-chip-count">{{ c.count }}</span></a>
+    {% endfor %}
     {% for b in brands %}
     <a href="{% url 'brand_detail' b.slug %}#collection" class="brand-chip{% if current_brand and current_brand.slug == b.slug %} is-current{% endif %}"{% if current_brand and current_brand.slug == b.slug %} aria-current="page"{% endif %}>{{ b.name }} <span class="brand-chip-count">{{ b.count }}</span></a>
     {% endfor %}

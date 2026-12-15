@@ -1,5 +1,5 @@
 """
-Sorting, the type filter and "Show more" paging shared by the collection,
+Sorting, the type and category filters and "Show more" paging shared by the collection,
 brand pages and search results.
 
 Paging works by growing the list instead of flipping pages: `page=N` means
@@ -21,7 +21,7 @@ DEFAULT_SORT = 'newest'
 
 # Query-string parameters the catalogue understands. Anything else (for
 # example tracking parameters on a social link) is ignored.
-CATALOG_PARAMS = {'q', 'page', 'sort', 'type'}
+CATALOG_PARAMS = {'q', 'page', 'sort', 'type', 'category'}
 
 SORT_OPTIONS = [
     ('newest', 'Newest'),
@@ -38,6 +38,7 @@ _ORDERING = {
     'name':       ['name', 'id'],
 }
 TYPE_OPTIONS = Product.CONCENTRATION_CHOICES
+CATEGORY_OPTIONS = Product.CATEGORY_CHOICES
 
 _EFFECTIVE_PRICE = Case(
     When(sale_price__gt=0, sale_price__lt=F('price'), then=F('sale_price')),
@@ -46,17 +47,21 @@ _EFFECTIVE_PRICE = Case(
 )
 
 
-def catalog_context(request, queryset, query=''):
+def catalog_context(request, queryset, query='', allow_category=True):
     """Apply the sort, type filter and "how many pages so far" from the request
-    to `queryset` and return the template context."""
+    to `queryset` and return the template context. A brand page passes
+    allow_category=False: its perfumes are never in a category."""
     get = request.GET
 
     sort = get.get('sort') if get.get('sort') in _ORDERING else DEFAULT_SORT
     ptype = get.get('type') if get.get('type') in dict(TYPE_OPTIONS) else ''
+    category = get.get('category') if allow_category and get.get('category') in dict(CATEGORY_OPTIONS) else ''
 
     queryset = queryset.annotate(effective_price=_EFFECTIVE_PRICE)
     if ptype:
         queryset = queryset.filter(concentration=ptype)
+    if category:
+        queryset = queryset.filter(category=category)
     queryset = queryset.order_by(*_ORDERING[sort])
 
     total = queryset.count()
@@ -77,10 +82,12 @@ def catalog_context(request, queryset, query=''):
         params.append(('sort', sort))
     if ptype:
         params.append(('type', ptype))
+    if category:
+        params.append(('category', category))
     qs_prefix = urlencode(params) + '&' if params else ''
     clear = urlencode([('q', query)]) if query else ''
 
-    filtering = bool(ptype)
+    filtering = bool(ptype or category)
     return {
         'products': products,
         'total': total,
@@ -94,7 +101,8 @@ def catalog_context(request, queryset, query=''):
         'qs_prefix': qs_prefix,
         'sort_options': SORT_OPTIONS,
         'type_options': TYPE_OPTIONS,
-        'f': {'sort': sort, 'type': ptype},
+        'category_options': CATEGORY_OPTIONS if allow_category else [],
+        'f': {'sort': sort, 'type': ptype, 'category': category},
         'filtering': filtering,
         'custom_view': filtering or sort != DEFAULT_SORT,
         'clear_url': request.path + ('?' + clear if clear else '') + '#collection',

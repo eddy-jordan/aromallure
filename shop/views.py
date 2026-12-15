@@ -12,7 +12,7 @@ from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
 from .combos import active_combos, strip_combos
-from .brands import brand_groups
+from .brands import brand_groups, category_chips
 from .catalog import CATALOG_PARAMS, catalog_context
 from .sharing import box_share, brand_share, combo_share, product_share
 from .forms import SignUpForm, CheckoutForm
@@ -64,6 +64,7 @@ def product_list_view(request):
         'is_home':  not (set(request.GET) & CATALOG_PARAMS),
         'query':    query,
         'brands':   [] if query else brand_groups(),
+        'category_chips': [] if query else category_chips(),
         'current_brand': None,
         'banner_photos': banner_photos(),
         # The mystery box leads the grid. It has no perfume type, so it steps
@@ -83,17 +84,18 @@ def brand_view(request, slug):
     if current is None:
         raise Http404("No such brand")
 
-    products_qs = Product.objects.filter(is_active=True, is_combo=False, brand__in=current['raw'])
+    products_qs = Product.objects.filter(is_active=True, is_combo=False, category='', brand__in=current['raw'])
 
     # Show the brand being viewed first in the strip so it is always in the
     # visible rows (the rest stay A to Z), even when the strip is collapsed.
     strip = [current] + [b for b in brands if b['slug'] != slug]
 
-    context = catalog_context(request, products_qs)
+    context = catalog_context(request, products_qs, allow_category=False)
     context.update({
         'is_home':  False,
         'query':    '',
         'brands':   strip,
+        'category_chips': category_chips(),
         'current_brand': current,
         'share':    brand_share(request, current, context['total']),
     })

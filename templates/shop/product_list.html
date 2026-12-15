@@ -266,6 +266,18 @@
       form.elements['sort'].value = p.get('sort') || 'newest';
       if (!form.elements['sort'].value) form.elements['sort'].value = 'newest';
       form.elements['type'].value = p.get('type') || '';
+      if (form.elements['category']) form.elements['category'].value = p.get('category') || '';
+      // The brand strip is not swapped, so keep its highlighted chip in step
+      // with the category (the collection page only: brand pages have no category).
+      var strip = document.querySelector('[data-collection-strip]');
+      if (strip) {
+        var category = p.get('category') || '';
+        Array.prototype.forEach.call(strip.querySelectorAll('[data-chip-all], [data-chip-category]'), function (chip) {
+          var on = chip.hasAttribute('data-chip-all') ? !category : chip.getAttribute('data-chip-category') === category;
+          chip.classList.toggle('is-current', on);
+          if (on) chip.setAttribute('aria-current', 'page'); else chip.removeAttribute('aria-current');
+        });
+      }
     }
 
     // "Show more": fetch the longer list, append only the perfumes that are
@@ -350,7 +362,7 @@
         e.preventDefault();
         var url = new URL(form.getAttribute('action') || window.location.pathname, window.location.href);
         var data = new FormData(form);
-        ['q', 'sort', 'type'].forEach(function (name) {
+        ['q', 'sort', 'type', 'category'].forEach(function (name) {
           var value = String(data.get(name) || '').trim();
           if (!value || (name === 'sort' && value === 'newest')) return;
           url.searchParams.set(name, value);

@@ -2376,7 +2376,7 @@ button.brand-strip-toggle:hover { background: none; color: var(--cream); text-de
   .brand-chip { padding: 0.38rem 0.75rem; font-size: 0.76rem; }
 }
 
-/* ── Sort and type filter bar ─────────────────────────── */
+/* ── Sort, type and category filter bar ─────────────────────────── */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2412,6 +2412,7 @@ button.filter-apply { width: auto; height: 2.4rem; margin: 0; padding: 0 1.3rem;
 @media (max-width: 640px) {
   .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; padding: 0.9rem; }
   .filter-bar select { min-width: 0; width: 100%; }
+  .filter-field--category { grid-column: 1 / -1; }
   button.filter-apply { grid-column: 1 / -1; width: 100%; }
 }
 

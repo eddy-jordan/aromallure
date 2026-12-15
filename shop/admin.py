@@ -47,12 +47,12 @@ class BrandSuggestInput(forms.TextInput):
 
 
 class ProductAdmin(admin.ModelAdmin):
-    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'is_active', 'created_at']
-    list_filter         = ['brand', 'concentration', 'is_active']
+    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'category', 'is_active', 'created_at']
+    list_filter         = ['category', 'brand', 'concentration', 'is_active']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
     list_editable       = ['price', 'sale_price', 'stock', 'is_active']
-    fields              = ['name', 'slug', 'brand', 'description', 'scent_notes',
+    fields              = ['name', 'slug', 'brand', 'category', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
                            'image_url', 'image', 'is_active']
 

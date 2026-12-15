@@ -202,10 +202,19 @@ class Product(models.Model):
         ('EDC', 'Eau de Cologne'),
     ]
 
+    CATEGORY_CHOICES = [
+        ('designer_niche', 'Designer / Niche'),
+    ]
+
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=170, unique=True, blank=True,
                              help_text="Auto-generated from the name if left blank.")
     brand = models.CharField(max_length=100)
+    category = models.CharField(
+        max_length=20, choices=CATEGORY_CHOICES, blank=True, default='',
+        help_text="Pick Designer / Niche to include this perfume when customers filter "
+                  "by that category (testers belong here too). Leave empty for no category."
+    )
     description = models.TextField()
     scent_notes = models.CharField(max_length=255, blank=True,
                                     help_text="e.g. 'Bergamot, Jasmine, Sandalwood'")
@@ -262,6 +271,9 @@ class Product(models.Model):
             # A box price is named after its box, and shows or hides with it.
             self.name = self.box.option_name(self.price)
             self.is_active = self.box.is_active
+        if self.pk is None and not self.category and 'tester' in self.name.lower() and not self.box_id and not self.is_combo:
+            # A new tester joins Designer / Niche (editable afterwards in the admin).
+            self.category = 'designer_niche'
         if not self.slug:
             from django.utils.text import slugify
             base_slug = slugify(f"combo-{self.name}" if self.is_combo else f"{self.brand}-{self.name}")

@@ -13,6 +13,15 @@
       {% for value, label in type_options %}<option value="{{ value }}"{% if f.type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
   </div>
+  {% if category_options %}
+  <div class="filter-field filter-field--category">
+    <label for="filter-category">Category</label>
+    <select id="filter-category" name="category">
+      <option value="">All categories</option>
+      {% for value, label in category_options %}<option value="{{ value }}"{% if f.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
   <button type="submit" class="filter-apply">Apply</button>
 </form>
 <div class="filter-summary">{% if custom_view %}<a href="{{ clear_url }}" class="filter-clear">Clear filters &times;</a>{% endif %}</div>
