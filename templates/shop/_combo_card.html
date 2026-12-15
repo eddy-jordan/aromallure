@@ -1,0 +1,21 @@
+<a href="{{ combo.get_absolute_url }}" class="product-card product-card--combo{% if not combo.in_stock %} is-out{% endif %}" data-reveal>
+  <div class="product-thumb">
+    {% if combo.image_url %}
+      <img src="{{ combo.image_url }}" alt="{{ combo.name }}">
+    {% elif combo.image %}
+      <img src="{{ combo.image.url }}" alt="{{ combo.name }}">
+    {% else %}
+      <div class="bottle-placeholder">
+        <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      </div>
+    {% endif %}
+    {% if not combo.in_stock %}<span class="badge badge-out">Sold Out</span>{% endif %}
+    {% if combo.on_sale %}<span class="badge badge-sale">-{{ combo.discount_percent }}%</span>{% endif %}
+  </div>
+  <div class="product-info">
+    <span class="product-brand">Perfume combo</span>
+    <h3 class="product-name">{{ combo.name }}</h3>
+    {% if combo.description %}<span class="product-meta">{{ combo.description|truncatechars:70 }}</span>{% endif %}
+    <span class="product-price">{% include 'shop/_price.html' with product=combo %}</span>
+  </div>
+</a>

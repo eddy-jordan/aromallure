@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Perfume Combos — {{ store_name }}{% endblock %}
+{% block content %}
+<div class="page-container" id="combos">
+  <div class="catalog-header" data-reveal>
+    <h2>Perfume Combos</h2>
+    <p class="catalog-sub">
+      {% if combos %}{{ combos|length }} combo{{ combos|length|pluralize }} available right now.{% else %}Combos are coming soon.{% endif %}
+    </p>
+  </div>
+
+  <div class="product-grid">
+    {% for combo in combos %}{% include 'shop/_combo_card.html' %}
+    {% empty %}
+    <p class="empty-state">No combos are available right now. Please check back soon, or <a href="{% url 'product_list' %}#collection" class="filter-clear">browse the collection</a>.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

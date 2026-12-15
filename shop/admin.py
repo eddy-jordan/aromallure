@@ -7,7 +7,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import BannerImage, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
+from .models import BannerImage, Combo, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
 from .admin_site import aromallure_admin
 from .banner import sized_url
 from .brands import brand_suggestions
@@ -57,8 +57,8 @@ class ProductAdmin(admin.ModelAdmin):
                            'image_url', 'image', 'is_active']
 
     def get_queryset(self, request):
-        # Mystery box prices are edited on their box's own page.
-        return super().get_queryset(request).filter(box__isnull=True)
+        # Mystery box prices and combos are edited on their own pages.
+        return super().get_queryset(request).filter(box__isnull=True, is_combo=False)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         # Links to a box price (dashboard low stock, an order's item) go to its box.
@@ -67,12 +67,34 @@ class ProductAdmin(admin.ModelAdmin):
                       .values_list('box_id', flat=True).first())
             if box_id:
                 return redirect(reverse(f'{self.admin_site.name}:shop_mysterybox_change', args=[box_id]))
+            if Product.objects.filter(pk=object_id, is_combo=True).exists():
+                return redirect(reverse(f'{self.admin_site.name}:shop_combo_change', args=[object_id]))
         return super().change_view(request, object_id, form_url, extra_context)
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         if db_field.name == 'brand':
             kwargs['widget'] = BrandSuggestInput(attrs={'class': 'vTextField', 'maxlength': 100})
         return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
+class ComboAdmin(admin.ModelAdmin):
+    """Perfume combos: add a photo, a note of what is inside, a price and how
+    many are in stock. They appear on the Combos page and the homepage."""
+    list_display        = ['name', 'price', 'sale_price', 'stock', 'is_active', 'created_at']
+    list_filter         = ['is_active']
+    search_fields       = ['name', 'description']
+    prepopulated_fields = {'slug': ('name',)}
+    list_editable       = ['price', 'sale_price', 'stock', 'is_active']
+    fields              = ['name', 'slug', 'description', 'price', 'sale_price', 'stock',
+                           'image_url', 'image', 'is_active']
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == 'description':
+            field.label = 'What is in the combo'
+            field.help_text = ("For example: Dior Sauvage 100ml + Bleu de Chanel 50ml. "
+                               "Press Enter to start a new line.")
+        return field
 
 
 class BoxPriceFormSet(forms.BaseInlineFormSet):
@@ -212,6 +234,7 @@ aromallure_admin.register(Season, SeasonAdmin)
 aromallure_admin.register(BannerImage, BannerImageAdmin)
 aromallure_admin.register(Product, ProductAdmin)
 aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
+aromallure_admin.register(Combo, ComboAdmin)
 aromallure_admin.register(Order, OrderAdmin)
 aromallure_admin.register(User, UserAdmin)
 aromallure_admin.register(Group, GroupAdmin)

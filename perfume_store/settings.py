@@ -94,6 +94,7 @@ TEMPLATES = [
                 'shop.context_processors.share_defaults',
                 'shop.context_processors.sale',
                 'shop.context_processors.season',
+                'shop.context_processors.combos_nav',
             ],
         },
     },

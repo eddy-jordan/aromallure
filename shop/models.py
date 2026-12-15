@@ -236,6 +236,10 @@ class Product(models.Model):
         MysteryBox, on_delete=models.CASCADE, null=True, blank=True,
         editable=False, related_name='options'
     )
+    # A perfume combo is an ordinary Product (so the cart, stock, orders and
+    # payments all work for it) kept out of the perfume collection and shown
+    # on the Combos pages instead. Managed under "Perfume combos" in the admin.
+    is_combo = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -249,7 +253,7 @@ class Product(models.Model):
         ]
 
     def __str__(self):
-        if self.box_id:
+        if self.box_id or self.is_combo:
             return self.name
         return f"{self.brand} — {self.name}"
 
@@ -260,7 +264,7 @@ class Product(models.Model):
             self.is_active = self.box.is_active
         if not self.slug:
             from django.utils.text import slugify
-            base_slug = slugify(f"{self.brand}-{self.name}")
+            base_slug = slugify(f"combo-{self.name}" if self.is_combo else f"{self.brand}-{self.name}")
             slug = base_slug
             counter = 1
             while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
@@ -272,6 +276,8 @@ class Product(models.Model):
     def get_absolute_url(self):
         if self.box_id:
             return self.box.get_absolute_url()
+        if self.is_combo:
+            return reverse('combo_detail', kwargs={'slug': self.slug})
         return reverse('product_detail', kwargs={'slug': self.slug})
 
     @property
@@ -302,6 +308,29 @@ class Product(models.Model):
         if not self.on_sale:
             return 0
         return int(round((self.price - self.sale_price) / self.price * 100))
+
+
+class ComboManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(is_combo=True)
+
+
+class Combo(Product):
+    """A perfume combo: a photo, a short note of what is inside, a price and a
+    stock count. It is a Product underneath (see Product.is_combo), so it goes in
+    the cart and through checkout like anything else."""
+
+    objects = ComboManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = 'perfume combo'
+        verbose_name_plural = 'perfume combos'
+
+    def save(self, *args, **kwargs):
+        self.is_combo = True
+        self.box = None
+        super().save(*args, **kwargs)
 
 
 class Order(models.Model):

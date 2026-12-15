@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils import timezone
 from .cart import Cart
 from .sale import get_current_sale
+from .combos import has_combos
 from .season import get_current_season
 from .sharing import default_image
 
@@ -71,3 +72,9 @@ def sale(request):
         'minutes':   f'{minutes:02d}',
         'secs':      f'{secs:02d}',
     }}
+
+
+def combos_nav(request):
+    """Whether the menu should link to the Combos page (only once there is a
+    combo to show)."""
+    return {'has_combos': has_combos()}

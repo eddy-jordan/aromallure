@@ -6,13 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
+from django.conf import settings
 from django.http import Http404
 from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
+from .combos import active_combos, strip_combos
 from .brands import brand_groups
 from .catalog import CATALOG_PARAMS, catalog_context
-from .sharing import box_share, brand_share, product_share
+from .sharing import box_share, brand_share, combo_share, product_share
 from .forms import SignUpForm, CheckoutForm
 from .models import MysteryBox, Product, Order, OrderItem, PaymentAttempt
 from .cart import Cart
@@ -45,7 +47,7 @@ def product_list_view(request):
     from django.db.models import Q
 
     query    = request.GET.get('q', '').strip()
-    products_qs = Product.objects.filter(is_active=True, box__isnull=True)
+    products_qs = Product.objects.filter(is_active=True, box__isnull=True, is_combo=False)
 
     if query:
         products_qs = products_qs.filter(
@@ -67,6 +69,8 @@ def product_list_view(request):
         # The mystery box leads the grid. It has no perfume type, so it steps
         # aside while a type filter is on.
         'boxes':    [] if context['filtering'] else box_cards(query),
+        # A short row of perfume combos above the collection on the plain homepage.
+        'combo_strip': [] if (query or context['filtering'] or request.GET.get('page')) else strip_combos(),
     })
     return render(request, 'shop/product_list.html', context)
 
@@ -79,7 +83,7 @@ def brand_view(request, slug):
     if current is None:
         raise Http404("No such brand")
 
-    products_qs = Product.objects.filter(is_active=True, brand__in=current['raw'])
+    products_qs = Product.objects.filter(is_active=True, is_combo=False, brand__in=current['raw'])
 
     # Show the brand being viewed first in the strip so it is always in the
     # visible rows (the rest stay A to Z), even when the strip is collapsed.
@@ -102,11 +106,13 @@ def product_detail_view(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True)
     if product.box_id:
         return redirect(product.box)
+    if product.is_combo:
+        return redirect(product)
     # Related: other active products from the same brand, or if none,
     # any other active products — capped at 3 so the grid stays clean
     related = (
         Product.objects
-        .filter(is_active=True, box__isnull=True)
+        .filter(is_active=True, box__isnull=True, is_combo=False)
         .exclude(pk=product.pk)
         .order_by('?')[:3]
     )
@@ -114,6 +120,31 @@ def product_detail_view(request, slug):
         'product': product,
         'related': related,
         'share':   product_share(request, product),
+    })
+
+
+def combo_list_view(request):
+    """Every perfume combo that is switched on."""
+    combos = active_combos()
+    return render(request, 'shop/combo_list.html', {
+        'combos': combos,
+        'share': {
+            'type': 'website',
+            'title': f'Perfume combos from {settings.SITE_NAME}',
+            'description': 'Perfume combos at great prices, from Aromallure. Elegance in a bottle.',
+            'url': request.build_absolute_uri(request.path),
+        },
+    })
+
+
+def combo_detail_view(request, slug):
+    """One combo: its photo, what is inside, its price, and Add to Cart."""
+    combo = get_object_or_404(Product, slug=slug, is_active=True, is_combo=True)
+    others = [c for c in active_combos() if c.pk != combo.pk][:3]
+    return render(request, 'shop/combo_detail.html', {
+        'combo': combo,
+        'others': others,
+        'share': combo_share(request, combo),
     })
 
 

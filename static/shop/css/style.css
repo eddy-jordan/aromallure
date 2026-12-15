@@ -3021,3 +3021,31 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit b {
   background: rgba(6, 8, 26, 0.78); color: #E7C45A; border-color: rgba(231, 196, 90, 0.55);
 }
 html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
+
+/* ── Perfume combos ─────────────────────────────────────────────────────── */
+/* The row of combos above the collection on the homepage. The cards are the
+   ordinary product cards. */
+.combo-strip { padding-bottom: 0; }
+.combo-strip-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap; margin-bottom: 1.2rem;
+}
+.combo-strip-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3vw, 2rem); }
+.combo-strip-link { font-size: 0.85rem; letter-spacing: 0.05em; white-space: nowrap; }
+.product-card--combo .product-meta {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* Between a phone and a laptop the extra Combos link would squeeze the search
+   box to a stub, so the dots and small icons in the menu step aside there. */
+@media (min-width: 769px) and (max-width: 1000px) {
+  .nav-links .nav-divider { display: none; }
+  .nav-links .nav-link-icon svg { display: none; }
+  .nav-links { gap: 0.8rem; }
+}
+
+/* On phones the homepage row shows two combos, so the collection isn't pushed
+   far down the page; "See all combos" has the rest. */
+@media (max-width: 640px) {
+  .combo-strip .product-card:nth-child(n+3) { display: none; }
+}

@@ -86,6 +86,37 @@ def product_share(request, product):
     }
 
 
+def combo_share(request, combo):
+    """Preview and share-sheet values for a perfume combo page."""
+    price = combo.current_price
+    site = getattr(settings, 'SITE_NAME', 'our store')
+    blurb = ' '.join((combo.description or '').split())
+    description = Truncator(f'GH₵{_money(price)}. {blurb}'.strip()).chars(200)
+
+    raw_image = combo.image_url
+    if not raw_image and combo.image:
+        try:
+            raw_image = combo.image.url
+        except Exception:
+            raw_image = ''
+    image = preview_image(absolute_url(request, raw_image)) if raw_image else ''
+
+    text = f'Check out the {combo.name} on {site}, GH₵{_money(price)}'
+    if combo.on_sale:
+        text += f' (was GH₵{_money(combo.price)})'
+    return {
+        'type': 'product',
+        'title': f'{combo.name} from {site}',
+        'description': description,
+        'text': text,
+        'url': request.build_absolute_uri(combo.get_absolute_url()),
+        'image': image,
+        'image_alt': combo.name,
+        'price': _money(price),
+        'currency': 'GHS',
+    }
+
+
 def box_share(request, summary):
     """Preview and share-sheet values for the mystery box page."""
     box = summary['box']

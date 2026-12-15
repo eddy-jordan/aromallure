@@ -81,6 +81,18 @@
 </section>
 {% endif %}
 
+{% if combo_strip %}
+<section class="page-container combo-strip" id="combos">
+  <div class="combo-strip-head" data-reveal>
+    <h2>Perfume Combos</h2>
+    <a href="{% url 'combo_list' %}" class="combo-strip-link">See all combos &rarr;</a>
+  </div>
+  <div class="product-grid">
+    {% for combo in combo_strip %}{% include 'shop/_combo_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <div class="page-container" id="collection">
   <div class="catalog-header" data-reveal>
     {% if query %}

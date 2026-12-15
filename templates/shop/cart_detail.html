@@ -19,7 +19,7 @@
       <div class="cart-row">
         <span class="cart-item-info">
           <strong>{{ line.product.name }}</strong>
-          <span class="product-brand">{{ line.product.brand }}</span>
+          <span class="product-brand">{% if line.product.is_combo %}Perfume combo{% else %}{{ line.product.brand }}{% endif %}</span>
         </span>
         <span>{% if line.product.on_sale %}<s class="price-was">GH₵{{ line.product.price }}</s> {% endif %}GH₵{{ line.unit_price }}</span>
         <span>

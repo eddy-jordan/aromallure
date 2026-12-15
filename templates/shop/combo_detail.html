@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ combo.name }} — {{ store_name }}{% endblock %}
+{% block content %}
+<div class="page-container detail-container">
+  <a href="{% url 'combo_list' %}" class="back-link">&larr; All Combos</a>
+
+  <div class="detail-grid">
+    <div class="detail-image" data-reveal>
+      {% if combo.image_url %}
+        <img src="{{ combo.image_url }}" alt="{{ combo.name }}">
+      {% elif combo.image %}
+        <img src="{{ combo.image.url }}" alt="{{ combo.name }}">
+      {% else %}
+        <div class="bottle-placeholder large">
+          <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info" data-reveal>
+      <span class="product-brand">Perfume combo</span>
+      <h1>{{ combo.name }}</h1>
+
+      <div class="detail-specs">
+        <div class="spec-item">
+          <span class="spec-label">Availability</span>
+          <span class="spec-value {% if combo.in_stock %}spec-in-stock{% else %}spec-out-stock{% endif %}">
+            {% if combo.in_stock %}{{ combo.stock }} in stock{% else %}Sold Out{% endif %}
+          </span>
+        </div>
+      </div>
+
+      {% if combo.description %}
+      <span class="label-small">What is in the combo</span>
+      <div class="detail-description">{{ combo.description|linebreaksbr }}</div>
+      {% endif %}
+
+      <div class="detail-purchase">
+        <span class="product-price large">
+          {% include 'shop/_price.html' with product=combo %}
+          {% if combo.on_sale %}<span class="sale-tag">Save {{ combo.discount_percent }}%</span>{% endif %}
+        </span>
+        {% if combo.in_stock %}
+          <form action="{% url 'add_to_cart' combo.slug %}" method="post" class="add-to-cart-form">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ combo.stock }}" class="qty-input" aria-label="Quantity">
+            <button type="submit" class="btn">Add to Cart</button>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-disabled" disabled>Sold Out</button>
+        {% endif %}
+      </div>
+
+      {% include 'shop/_share_row.html' with share_label='Share this combo' %}
+
+      <div class="detail-assurance">
+        <span>🌍 Worldwide Delivery</span>
+        <span>✦ Premium Quality</span>
+        <span>💛 Est. 2022</span>
+      </div>
+    </div>
+  </div>
+
+  {% if others %}
+  <div class="related-section" data-reveal>
+    <h2 class="related-title">More Combos</h2>
+    <div class="related-grid">
+      {% for combo in others %}{% include 'shop/_combo_card.html' %}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% include 'shop/_share_script.html' %}
+{% endblock %}
