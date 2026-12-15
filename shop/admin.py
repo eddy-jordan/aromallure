@@ -46,12 +46,25 @@ class BrandSuggestInput(forms.TextInput):
         return format_html('{}<datalist id="brand-suggestions">{}</datalist>', box, options)
 
 
+@admin.action(description='Add selected perfumes to Designer / Niche')
+def add_to_designer_niche(modeladmin, request, queryset):
+    updated = queryset.update(category='designer_niche')
+    modeladmin.message_user(request, f'{updated} perfume(s) added to Designer / Niche.')
+
+
+@admin.action(description='Remove selected perfumes from Designer / Niche')
+def remove_from_category(modeladmin, request, queryset):
+    updated = queryset.filter(category='designer_niche').update(category='')
+    modeladmin.message_user(request, f'{updated} perfume(s) removed from Designer / Niche.')
+
+
 class ProductAdmin(admin.ModelAdmin):
     list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'category', 'is_active', 'created_at']
     list_filter         = ['category', 'brand', 'concentration', 'is_active']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
     list_editable       = ['price', 'sale_price', 'stock', 'is_active']
+    actions             = [add_to_designer_niche, remove_from_category]
     fields              = ['name', 'slug', 'brand', 'category', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
                            'image_url', 'image', 'is_active']
