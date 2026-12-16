@@ -3050,3 +3050,23 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
 @media (max-width: 640px) {
   .combo-strip .product-card:nth-child(n+3) { display: none; }
 }
+
+/* ── Two photos on a product page ───────────────────────────────────────── */
+/* The frame scrolls sideways and snaps to one photo at a time, so it swipes on
+   a phone; the small pictures underneath do the same for a mouse. */
+.detail-media { min-width: 0; }
+.gallery-track {
+  display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+.detail-image .gallery-track img { flex: 0 0 100%; scroll-snap-align: start; }
+.gallery-thumbs { display: flex; justify-content: center; gap: 0.6rem; margin-top: 0.8rem; }
+.gallery-thumb {
+  width: 68px; height: 68px; flex: none; margin: 0; padding: 0; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--gold-soft); border-radius: 10px !important;
+  opacity: 0.6; cursor: pointer;
+}
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-thumb:hover { background: var(--panel); opacity: 0.85; }
+.gallery-thumb.is-active { border: 2px solid var(--gold); opacity: 1; }

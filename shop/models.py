@@ -235,6 +235,12 @@ class Product(models.Model):
                   "Upload your image at cloudinary.com → Assets → Upload, "
                   "then right-click the image → Copy URL."
     )
+    image_url_2 = models.URLField(
+        'Second photo link', max_length=500, blank=True, default='',
+        help_text="Optional second photo (another angle, the box, ...). Paste a Cloudinary "
+                  "image link, the same way as the first. Customers can swipe or tap between "
+                  "the two on the product page."
+    )
     is_active = models.BooleanField(default=True, help_text="Uncheck to hide from the store without deleting.")
     show_in_banner = models.BooleanField(
         'Show in banner', default=False,
@@ -295,6 +301,13 @@ class Product(models.Model):
     @property
     def in_stock(self):
         return self.stock > 0
+
+    @property
+    def photos(self):
+        """The addresses of this product's photos, the main one first (one or two,
+        or none)."""
+        main = self.image_url or (self.image.url if self.image else '')
+        return [url for url in (main, self.image_url_2) if url]
 
     def clean(self):
         super().clean()

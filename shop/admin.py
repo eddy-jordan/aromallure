@@ -67,7 +67,7 @@ class ProductAdmin(admin.ModelAdmin):
     actions             = [add_to_designer_niche, remove_from_category]
     fields              = ['name', 'slug', 'brand', 'category', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'is_active']
+                           'image_url', 'image', 'image_url_2', 'is_active']
 
     def get_queryset(self, request):
         # Mystery box prices and combos are edited on their own pages.
@@ -99,7 +99,7 @@ class ComboAdmin(admin.ModelAdmin):
     prepopulated_fields = {'slug': ('name',)}
     list_editable       = ['price', 'sale_price', 'stock', 'is_active']
     fields              = ['name', 'slug', 'description', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'is_active']
+                           'image_url', 'image', 'image_url_2', 'is_active']
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         field = super().formfield_for_dbfield(db_field, request, **kwargs)

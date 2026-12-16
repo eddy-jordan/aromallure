@@ -1,0 +1,49 @@
+{# The photo on a perfume or combo page. With a second photo, both sit side by side in a frame that can be swiped, with small pictures underneath to tap. #}
+<div class="detail-media" data-reveal>
+  {% with photos=product.photos %}
+  <div class="detail-image">
+    {% if photos|length > 1 %}
+      <div class="gallery-track" data-gallery-track tabindex="0" aria-label="Photos of {{ product.name }}">
+        {% for url in photos %}<img src="{{ url }}" alt="{{ product.name }}{% if not forloop.first %}, second photo{% endif %}">{% endfor %}
+      </div>
+    {% elif photos %}
+      <img src="{{ photos.0 }}" alt="{{ product.name }}">
+    {% elif combo %}
+      <div class="bottle-placeholder large">
+        <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      </div>
+    {% else %}
+      <div class="bottle-placeholder large" data-initial="{{ product.name|first }}">
+        <svg viewBox="0 0 60 100" class="bottle-icon" aria-hidden="true">
+          <rect x="24" y="4" width="12" height="9" rx="2"/>
+          <path d="M18 21 Q18 17 24 17 L36 17 Q42 17 42 21 L46 31 Q48 50 46 80 Q46 92 38 94 L22 94 Q14 92 14 80 Q12 50 14 31 Z"/>
+        </svg>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if photos|length > 1 %}
+  <div class="gallery-thumbs">
+    {% for url in photos %}
+    <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}"><img src="{{ url }}" alt=""></button>
+    {% endfor %}
+  </div>
+  <script>
+    // Tapping a small picture slides to that photo; swiping updates which one is marked.
+    (function () {
+      var track = document.querySelector('[data-gallery-track]');
+      var thumbs = document.querySelectorAll('[data-gallery-thumb]');
+      if (!track || !thumbs.length) return;
+      function mark() {
+        var index = Math.round(track.scrollLeft / track.clientWidth);
+        Array.prototype.forEach.call(thumbs, function (t, i) { t.classList.toggle('is-active', i === index); });
+      }
+      Array.prototype.forEach.call(thumbs, function (thumb, i) {
+        thumb.addEventListener('click', function () { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); });
+      });
+      track.addEventListener('scroll', mark, { passive: true });
+    })();
+  </script>
+  {% endif %}
+  {% endwith %}
+</div>
