@@ -145,6 +145,6 @@ def brand_share(request, brand, count):
     return {
         'type': 'website',
         'title': f"{brand['name']} fragrances",
-        'description': f"Shop {count} {brand['name']} {noun} at {site}. Elegance in a bottle.",
+        'description': f"Shop {count} {brand['name']} {noun} at {site}. Your vibe, your scent.",
         'url': request.build_absolute_uri(request.path),
     }

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ store_name }}{% endblock %}</title>
   {# Link previews (WhatsApp, Instagram, Facebook, Telegram, X ...). Pages that know better pass a `share` dict; see shop/sharing.py. #}
-  {% with desc=share.description|default:"Aromallure, elegance in a bottle. Premium fragrances from Kwabenya, Accra, delivered worldwide." %}
+  {% with desc=share.description|default:"Aromallure, your vibe, your scent. Premium fragrances from Kwabenya, Accra, delivered worldwide." %}
   <meta name="description" content="{{ desc }}">
   {% if share.url %}<link rel="canonical" href="{{ share.url }}">{% endif %}
   <meta property="og:site_name" content="{{ store_name }}">
@@ -117,8 +117,8 @@
     <!-- Brand: always left -->
     <a href="{% url 'product_list' %}" class="brand">
       {# Two versions of the same mark: brighter gold for dark headers, the original colours for light ones (see style.css). #}
-      <img src="{% static 'shop/img/logo-icon-dark.png' %}" alt="" class="brand-logo brand-logo--on-dark" width="238" height="150">
-      <img src="{% static 'shop/img/logo-icon-light.png' %}" alt="" class="brand-logo brand-logo--on-light" width="238" height="150">
+      <img src="{% static 'shop/img/logo-icon-dark.png' %}" alt="" class="brand-logo brand-logo--on-dark" width="226" height="150">
+      <img src="{% static 'shop/img/logo-icon-light.png' %}" alt="" class="brand-logo brand-logo--on-light" width="226" height="150">
       <span>{{ store_name|upper }}</span>
     </a>
 
@@ -220,7 +220,7 @@
 
       <div class="footer-col footer-col-brand" data-reveal>
         <span class="footer-brand">{{ store_name|upper }}</span>
-        <p class="footer-tagline">Elegance in a bottle.</p>
+        <p class="footer-tagline">Your Vibe, Your Scent&hellip;</p>
         <p class="footer-copy">Est. 2022 &middot; Kwabenya, Accra, Ghana</p>
         <p class="footer-copy">&copy; 2022&ndash;{% now "Y" %} {{ store_name }}. All rights reserved.</p>
       </div>

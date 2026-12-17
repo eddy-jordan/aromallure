@@ -1,4 +1,4 @@
-# Aromallure — "Elegance in a Bottle"
+# Aromallure — "Your Vibe, Your Scent…"
 
 > Known limitations and deferred features (real payments, email
 > verification) are tracked in BACKLOG.md, not repeated here.

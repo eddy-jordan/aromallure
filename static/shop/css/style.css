@@ -1811,7 +1811,7 @@ input, input:focus,
 
   /* Tagline at bottom */
   .nav-links::after {
-    content: 'Elegance in a Bottle' !important;
+    content: 'Your Vibe, Your Scent\2026' !important;
     display: block !important;
     text-align: center !important;
     font-family: 'Playfair Display', serif !important;

@@ -133,7 +133,7 @@ def combo_list_view(request):
         'share': {
             'type': 'website',
             'title': f'Perfume combos from {settings.SITE_NAME}',
-            'description': 'Perfume combos at great prices, from Aromallure. Elegance in a bottle.',
+            'description': 'Perfume combos at great prices, from Aromallure. Your vibe, your scent.',
             'url': request.build_absolute_uri(request.path),
         },
     })
