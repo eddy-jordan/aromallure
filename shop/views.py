@@ -12,9 +12,10 @@ from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
 from .combos import active_combos, strip_combos
+from .diffusers import active_diffusers, strip_diffusers
 from .brands import brand_groups, category_chips
 from .catalog import CATALOG_PARAMS, catalog_context
-from .sharing import box_share, brand_share, combo_share, product_share
+from .sharing import box_share, brand_share, combo_share, diffuser_share, product_share
 from .forms import SignUpForm, CheckoutForm
 from .models import MysteryBox, Product, Order, OrderItem, PaymentAttempt
 from .cart import Cart
@@ -47,7 +48,7 @@ def product_list_view(request):
     from django.db.models import Q
 
     query    = request.GET.get('q', '').strip()
-    products_qs = Product.objects.filter(is_active=True, box__isnull=True, is_combo=False)
+    products_qs = Product.objects.filter(is_active=True, box__isnull=True, is_combo=False, is_diffuser=False)
 
     if query:
         products_qs = products_qs.filter(
@@ -72,6 +73,8 @@ def product_list_view(request):
         'boxes':    [] if context['filtering'] else box_cards(query),
         # A short row of perfume combos above the collection on the plain homepage.
         'combo_strip': [] if (query or context['filtering'] or request.GET.get('page')) else strip_combos(),
+        # And a row of diffusers under it, on the same terms.
+        'diffuser_strip': [] if (query or context['filtering'] or request.GET.get('page')) else strip_diffusers(),
     })
     return render(request, 'shop/product_list.html', context)
 
@@ -84,7 +87,7 @@ def brand_view(request, slug):
     if current is None:
         raise Http404("No such brand")
 
-    products_qs = Product.objects.filter(is_active=True, is_combo=False, category='', brand__in=current['raw'])
+    products_qs = Product.objects.filter(is_active=True, is_combo=False, is_diffuser=False, category='', brand__in=current['raw'])
 
     # Show the brand being viewed first in the strip so it is always in the
     # visible rows (the rest stay A to Z), even when the strip is collapsed.
@@ -108,13 +111,13 @@ def product_detail_view(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True)
     if product.box_id:
         return redirect(product.box)
-    if product.is_combo:
+    if product.is_combo or product.is_diffuser:
         return redirect(product)
     # Related: other active products from the same brand, or if none,
     # any other active products — capped at 3 so the grid stays clean
     related = (
         Product.objects
-        .filter(is_active=True, box__isnull=True, is_combo=False)
+        .filter(is_active=True, box__isnull=True, is_combo=False, is_diffuser=False)
         .exclude(pk=product.pk)
         .order_by('?')[:3]
     )
@@ -147,6 +150,29 @@ def combo_detail_view(request, slug):
         'combo': combo,
         'others': others,
         'share': combo_share(request, combo),
+    })
+
+
+def diffuser_list_view(request):
+    """Every diffuser that is switched on."""
+    return render(request, 'shop/diffuser_list.html', {
+        'diffusers': active_diffusers(),
+        'share': {
+            'type': 'website',
+            'title': f'Diffusers from {settings.SITE_NAME}',
+            'description': 'Diffusers in a range of flavours, from Aromallure. Your vibe, your scent.',
+            'url': request.build_absolute_uri(request.path),
+        },
+    })
+
+
+def diffuser_detail_view(request, slug):
+    """One diffuser: its photo, description, price, and Add to Cart."""
+    diffuser = get_object_or_404(Product, slug=slug, is_active=True, is_diffuser=True)
+    return render(request, 'shop/diffuser_detail.html', {
+        'diffuser': diffuser,
+        'others': [d for d in active_diffusers() if d.pk != diffuser.pk][:3],
+        'share': diffuser_share(request, diffuser),
     })
 
 
@@ -298,7 +324,7 @@ def checkout(request):
                     OrderItem.objects.create(
                         order=order,
                         product=product,
-                        product_name=product.name,
+                        product_name=product.order_name,
                         quantity=line['quantity'],
                         unit_price=product.current_price,
                     )

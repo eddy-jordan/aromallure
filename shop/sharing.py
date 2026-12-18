@@ -86,8 +86,13 @@ def product_share(request, product):
     }
 
 
+def diffuser_share(request, diffuser):
+    """Preview and share-sheet values for a diffuser page (the same shape as a combo's)."""
+    return combo_share(request, diffuser)
+
+
 def combo_share(request, combo):
-    """Preview and share-sheet values for a perfume combo page."""
+    """Preview and share-sheet values for a perfume combo or diffuser page."""
     price = combo.current_price
     site = getattr(settings, 'SITE_NAME', 'our store')
     blurb = ' '.join((combo.description or '').split())
@@ -101,12 +106,12 @@ def combo_share(request, combo):
             raw_image = ''
     image = preview_image(absolute_url(request, raw_image)) if raw_image else ''
 
-    text = f'Check out the {combo.name} on {site}, GH₵{_money(price)}'
+    text = f'Check out the {combo.order_name} on {site}, GH₵{_money(price)}'
     if combo.on_sale:
         text += f' (was GH₵{_money(combo.price)})'
     return {
         'type': 'product',
-        'title': f'{combo.name} from {site}',
+        'title': f'{combo.order_name} from {site}',
         'description': description,
         'text': text,
         'url': request.build_absolute_uri(combo.get_absolute_url()),

@@ -95,6 +95,7 @@ TEMPLATES = [
                 'shop.context_processors.sale',
                 'shop.context_processors.season',
                 'shop.context_processors.combos_nav',
+                'shop.context_processors.diffusers_nav',
             ],
         },
     },

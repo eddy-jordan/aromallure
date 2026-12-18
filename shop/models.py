@@ -271,6 +271,9 @@ class Product(models.Model):
     # payments all work for it) kept out of the perfume collection and shown
     # on the Combos pages instead. Managed under "Perfume combos" in the admin.
     is_combo = models.BooleanField(default=False, editable=False)
+    # A diffuser flavour works the same way: an ordinary Product kept out of the
+    # perfumes and shown on the Diffusers pages. Managed under "Diffusers".
+    is_diffuser = models.BooleanField(default=False, db_default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -284,7 +287,7 @@ class Product(models.Model):
         ]
 
     def __str__(self):
-        if self.box_id or self.is_combo:
+        if self.box_id or self.is_combo or self.is_diffuser:
             return self.name
         return f"{self.brand} — {self.name}"
 
@@ -293,12 +296,17 @@ class Product(models.Model):
             # A box price is named after its box, and shows or hides with it.
             self.name = self.box.option_name(self.price)
             self.is_active = self.box.is_active
-        if self.pk is None and not self.category and 'tester' in self.name.lower() and not self.box_id and not self.is_combo:
+        if self.pk is None and not self.category and 'tester' in self.name.lower() and not self.box_id and not self.is_combo and not self.is_diffuser:
             # A new tester joins Designer / Niche (editable afterwards in the admin).
             self.category = 'designer_niche'
         if not self.slug:
             from django.utils.text import slugify
-            base_slug = slugify(f"combo-{self.name}" if self.is_combo else f"{self.brand}-{self.name}")
+            if self.is_combo:
+                base_slug = slugify(f"combo-{self.name}")
+            elif self.is_diffuser:
+                base_slug = slugify(f"diffuser-{self.name}")
+            else:
+                base_slug = slugify(f"{self.brand}-{self.name}")
             slug = base_slug
             counter = 1
             while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
@@ -312,7 +320,17 @@ class Product(models.Model):
             return self.box.get_absolute_url()
         if self.is_combo:
             return reverse('combo_detail', kwargs={'slug': self.slug})
+        if self.is_diffuser:
+            return reverse('diffuser_detail', kwargs={'slug': self.slug})
         return reverse('product_detail', kwargs={'slug': self.slug})
+
+    @property
+    def order_name(self):
+        """The name written on orders and emails. A diffuser flavour called just
+        "Vanilla" says it is a diffuser, so it is not mistaken for a perfume."""
+        if self.is_diffuser and 'diffuser' not in self.name.lower():
+            return f'{self.name} Diffuser'
+        return self.name
 
     @property
     def in_stock(self):
@@ -370,6 +388,29 @@ class Combo(Product):
 
     def save(self, *args, **kwargs):
         self.is_combo = True
+        self.box = None
+        super().save(*args, **kwargs)
+
+
+class DiffuserManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(is_diffuser=True)
+
+
+class Diffuser(Product):
+    """One diffuser flavour: a photo, a short description, a price and a stock
+    count. It is a Product underneath (see Product.is_diffuser), so it goes in
+    the cart and through checkout like anything else."""
+
+    objects = DiffuserManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = 'diffuser'
+        verbose_name_plural = 'diffusers'
+
+    def save(self, *args, **kwargs):
+        self.is_diffuser = True
         self.box = None
         super().save(*args, **kwargs)
 

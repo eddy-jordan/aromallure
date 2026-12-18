@@ -8,6 +8,8 @@ urlpatterns = [
     path('brand/<slug:slug>/', views.brand_view, name='brand_detail'),
     path('combos/', views.combo_list_view, name='combo_list'),
     path('combos/<slug:slug>/', views.combo_detail_view, name='combo_detail'),
+    path('diffusers/', views.diffuser_list_view, name='diffuser_list'),
+    path('diffusers/<slug:slug>/', views.diffuser_detail_view, name='diffuser_detail'),
     path('mystery-box/<slug:slug>/', views.mystery_box_view, name='mystery_box'),
     path('mystery-box/<slug:slug>/add/', views.add_box_to_cart, name='add_box_to_cart'),
 

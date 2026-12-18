@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ diffuser.name }} — {{ store_name }}{% endblock %}
+{% block content %}
+<div class="page-container detail-container">
+  <a href="{% url 'diffuser_list' %}" class="back-link">&larr; All Diffusers</a>
+
+  <div class="detail-grid">
+    {% include 'shop/_gallery.html' with product=diffuser %}
+
+    <div class="detail-info" data-reveal>
+      <span class="product-brand">Diffuser</span>
+      <h1>{{ diffuser.name }}</h1>
+
+      <div class="detail-specs">
+        {% if diffuser.volume_ml %}
+        <div class="spec-item">
+          <span class="spec-label">Size</span>
+          <span class="spec-value">{{ diffuser.volume_ml }} ml</span>
+        </div>
+        {% endif %}
+        <div class="spec-item">
+          <span class="spec-label">Availability</span>
+          <span class="spec-value {% if diffuser.in_stock %}spec-in-stock{% else %}spec-out-stock{% endif %}">
+            {% if diffuser.in_stock %}{{ diffuser.stock }} in stock{% else %}Sold Out{% endif %}
+          </span>
+        </div>
+      </div>
+
+      {% if diffuser.description %}
+      <span class="label-small">About this flavour</span>
+      <div class="detail-description">{{ diffuser.description|linebreaksbr }}</div>
+      {% endif %}
+
+      <div class="detail-purchase">
+        <span class="product-price large">
+          {% include 'shop/_price.html' with product=diffuser %}
+          {% if diffuser.on_sale %}<span class="sale-tag">Save {{ diffuser.discount_percent }}%</span>{% endif %}
+        </span>
+        {% if diffuser.in_stock %}
+          <form action="{% url 'add_to_cart' diffuser.slug %}" method="post" class="add-to-cart-form">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ diffuser.stock }}" class="qty-input" aria-label="Quantity">
+            <button type="submit" class="btn">Add to Cart</button>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-disabled" disabled>Sold Out</button>
+        {% endif %}
+      </div>
+
+      {% include 'shop/_share_row.html' with share_label='Share this diffuser' %}
+
+      <div class="detail-assurance">
+        <span>🌍 Worldwide Delivery</span>
+        <span>✦ Premium Quality</span>
+        <span>💛 Est. 2022</span>
+      </div>
+    </div>
+  </div>
+
+  {% if others %}
+  <div class="related-section" data-reveal>
+    <h2 class="related-title">More Flavours</h2>
+    <div class="related-grid">
+      {% for diffuser in others %}{% include 'shop/_diffuser_card.html' %}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% include 'shop/_share_script.html' %}
+{% endblock %}

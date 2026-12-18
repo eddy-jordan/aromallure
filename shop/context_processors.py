@@ -5,6 +5,7 @@ from django.utils import timezone
 from .cart import Cart
 from .sale import get_current_sale
 from .combos import has_combos
+from .diffusers import has_diffusers
 from .season import get_current_season
 from .sharing import default_image
 
@@ -78,3 +79,9 @@ def combos_nav(request):
     """Whether the menu should link to the Combos page (only once there is a
     combo to show)."""
     return {'has_combos': has_combos()}
+
+
+def diffusers_nav(request):
+    """Whether the menu should link to the Diffusers page (only once there is a
+    diffuser to show)."""
+    return {'has_diffusers': has_diffusers()}

@@ -93,6 +93,18 @@
 </section>
 {% endif %}
 
+{% if diffuser_strip %}
+<section class="page-container combo-strip" id="diffusers">
+  <div class="combo-strip-head" data-reveal>
+    <h2>Diffusers</h2>
+    <a href="{% url 'diffuser_list' %}" class="combo-strip-link">See all diffusers &rarr;</a>
+  </div>
+  <div class="product-grid">
+    {% for diffuser in diffuser_strip %}{% include 'shop/_diffuser_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <div class="page-container" id="collection">
   <div class="catalog-header" data-reveal>
     {% if query %}

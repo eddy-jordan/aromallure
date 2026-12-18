@@ -3033,8 +3033,16 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
 }
 .combo-strip-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3vw, 2rem); }
 .combo-strip-link { font-size: 0.85rem; letter-spacing: 0.05em; white-space: nowrap; }
-.product-card--combo .product-meta {
+.product-card--combo .product-meta,
+.product-card--diffuser .product-meta {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* With Combos, Diffusers and a logged-in customer's links, the menu can be too
+   long to share a line with the search box. The box keeps a usable width and
+   the links drop to their own line instead. */
+@media (min-width: 769px) {
+  .navbar .nav-search { min-width: 220px; }
 }
 
 /* Between a phone and a laptop the extra Combos link would squeeze the search

@@ -32,7 +32,7 @@
       <h3 class="label-small">Order Summary</h3>
       {% for line in cart %}
         <div class="summary-line">
-          <span>{{ line.quantity }} &times; {{ line.product.name }}</span>
+          <span>{{ line.quantity }} &times; {{ line.product.order_name }}</span>
           <span>GH₵{{ line.subtotal }}</span>
         </div>
       {% endfor %}

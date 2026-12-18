@@ -7,7 +7,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import BannerImage, Combo, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
+from .models import BannerImage, Combo, Diffuser, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
 from .admin_site import aromallure_admin
 from .banner import sized_url
 from .brands import brand_suggestions
@@ -70,8 +70,8 @@ class ProductAdmin(admin.ModelAdmin):
                            'image_url', 'image', 'image_url_2', 'is_active']
 
     def get_queryset(self, request):
-        # Mystery box prices and combos are edited on their own pages.
-        return super().get_queryset(request).filter(box__isnull=True, is_combo=False)
+        # Mystery box prices, combos and diffusers are edited on their own pages.
+        return super().get_queryset(request).filter(box__isnull=True, is_combo=False, is_diffuser=False)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         # Links to a box price (dashboard low stock, an order's item) go to its box.
@@ -82,6 +82,8 @@ class ProductAdmin(admin.ModelAdmin):
                 return redirect(reverse(f'{self.admin_site.name}:shop_mysterybox_change', args=[box_id]))
             if Product.objects.filter(pk=object_id, is_combo=True).exists():
                 return redirect(reverse(f'{self.admin_site.name}:shop_combo_change', args=[object_id]))
+            if Product.objects.filter(pk=object_id, is_diffuser=True).exists():
+                return redirect(reverse(f'{self.admin_site.name}:shop_diffuser_change', args=[object_id]))
         return super().change_view(request, object_id, form_url, extra_context)
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
@@ -107,6 +109,42 @@ class ComboAdmin(admin.ModelAdmin):
             field.label = 'What is in the combo'
             field.help_text = ("For example: Dior Sauvage 100ml + Bleu de Chanel 50ml. "
                                "Press Enter to start a new line.")
+        return field
+
+
+class DiffuserForm(forms.ModelForm):
+    # Size is optional for a diffuser: left empty, the shop shows no size at all.
+    volume_ml = forms.IntegerField(label='Size (ml)', min_value=0, required=False,
+                                   help_text="Optional. Leave empty to show no size.")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk or not self.instance.volume_ml:
+            self.initial['volume_ml'] = None
+
+    def clean_volume_ml(self):
+        return self.cleaned_data.get('volume_ml') or 0
+
+
+class DiffuserAdmin(admin.ModelAdmin):
+    """Diffusers: add one entry per flavour, with its photo, price and how many
+    are in stock. They appear on the Diffusers page and the homepage."""
+    form                = DiffuserForm
+    list_display        = ['name', 'price', 'sale_price', 'stock', 'is_active', 'created_at']
+    list_filter         = ['is_active']
+    search_fields       = ['name', 'description']
+    prepopulated_fields = {'slug': ('name',)}
+    list_editable       = ['price', 'sale_price', 'stock', 'is_active']
+    fields              = ['name', 'slug', 'description', 'volume_ml', 'price', 'sale_price', 'stock',
+                           'image_url', 'image', 'image_url_2', 'is_active']
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == 'name':
+            field.label = 'Flavour'
+            field.help_text = 'For example: Vanilla. The shop adds the word "Diffuser" on orders.'
+        if db_field.name == 'description':
+            field.help_text = 'A short description of the scent. Press Enter to start a new line.'
         return field
 
 
@@ -248,6 +286,7 @@ aromallure_admin.register(BannerImage, BannerImageAdmin)
 aromallure_admin.register(Product, ProductAdmin)
 aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
 aromallure_admin.register(Combo, ComboAdmin)
+aromallure_admin.register(Diffuser, DiffuserAdmin)
 aromallure_admin.register(Order, OrderAdmin)
 aromallure_admin.register(User, UserAdmin)
 aromallure_admin.register(Group, GroupAdmin)

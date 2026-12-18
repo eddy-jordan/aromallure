@@ -59,7 +59,7 @@ def category_chips():
     """The categories with at least one active perfume, for the brand strip, as
     {value, name, count}."""
     counts = dict(
-        Product.objects.filter(is_active=True, box__isnull=True, is_combo=False)
+        Product.objects.filter(is_active=True, box__isnull=True, is_combo=False, is_diffuser=False)
         .exclude(category='').order_by().values_list('category').annotate(n=Count('id'))
     )
     return [{'value': value, 'name': label, 'count': counts[value]}
