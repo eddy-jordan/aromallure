@@ -13,7 +13,6 @@ from .banner import banner_photos
 from .boxes import box_cards, box_summary
 from .combos import active_combos, strip_combos
 from .brands import brand_groups, category_chips
-from .featured import featured_products
 from .catalog import CATALOG_PARAMS, catalog_context
 from .sharing import box_share, brand_share, combo_share, product_share
 from .forms import SignUpForm, CheckoutForm
@@ -59,13 +58,10 @@ def product_list_view(request):
         )
 
     context = catalog_context(request, products_qs, query=query)
-    is_home = not (set(request.GET) & CATALOG_PARAMS)
     context.update({
         # Entrance animation only on a true first visit, not when searching,
         # sorting, filtering or paging through the collection.
-        'is_home':  is_home,
-        # The 3D Featured collection, on the plain homepage only.
-        'featured': featured_products() if is_home else [],
+        'is_home':  not (set(request.GET) & CATALOG_PARAMS),
         'query':    query,
         'brands':   [] if query else brand_groups(),
         'category_chips': [] if query else category_chips(),

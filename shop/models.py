@@ -241,6 +241,8 @@ class Product(models.Model):
                   "image link, the same way as the first. Customers can swipe or tap between "
                   "the two on the product page."
     )
+    # No longer used: the 3D Featured collection it switched on was taken out. The column
+    # stays so the database does not have to change; a later clean-up can drop it.
     is_featured = models.BooleanField(
         'Feature on the home page', default=False,
         help_text="Tick to show this perfume in the 3D Featured collection at the top of the home page. "

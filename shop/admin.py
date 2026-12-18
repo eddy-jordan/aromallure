@@ -58,28 +58,16 @@ def remove_from_category(modeladmin, request, queryset):
     modeladmin.message_user(request, f'{updated} perfume(s) removed from Designer / Niche.')
 
 
-@admin.action(description='Feature selected perfumes on the home page')
-def feature_on_home(modeladmin, request, queryset):
-    updated = queryset.update(is_featured=True)
-    modeladmin.message_user(request, f'{updated} perfume(s) will be featured (the section shows the newest 8 that have a photo).')
-
-
-@admin.action(description='Stop featuring selected perfumes on the home page')
-def unfeature_on_home(modeladmin, request, queryset):
-    updated = queryset.filter(is_featured=True).update(is_featured=False)
-    modeladmin.message_user(request, f'{updated} perfume(s) no longer featured.')
-
-
 class ProductAdmin(admin.ModelAdmin):
-    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'category', 'is_featured', 'is_active', 'created_at']
-    list_filter         = ['category', 'is_featured', 'brand', 'concentration', 'is_active']
+    list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'category', 'is_active', 'created_at']
+    list_filter         = ['category', 'brand', 'concentration', 'is_active']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
-    list_editable       = ['price', 'sale_price', 'stock', 'is_featured', 'is_active']
-    actions             = [add_to_designer_niche, remove_from_category, feature_on_home, unfeature_on_home]
+    list_editable       = ['price', 'sale_price', 'stock', 'is_active']
+    actions             = [add_to_designer_niche, remove_from_category]
     fields              = ['name', 'slug', 'brand', 'category', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'image_url_2', 'is_featured', 'is_active']
+                           'image_url', 'image', 'image_url_2', 'is_active']
 
     def get_queryset(self, request):
         # Mystery box prices and combos are edited on their own pages.
