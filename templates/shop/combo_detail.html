@@ -2,7 +2,10 @@
 {% block title %}{{ combo.name }} — {{ store_name }}{% endblock %}
 {% block content %}
 <div class="page-container detail-container">
-  <a href="{% url 'combo_list' %}" class="back-link">&larr; All Combos</a>
+  <div class="back-links">
+    <a href="{% url 'product_list' %}" class="back-link">&larr; Back to Home</a>
+    <a href="{% url 'combo_list' %}" class="back-link">All Combos</a>
+  </div>
 
   <div class="detail-grid">
     {% include 'shop/_gallery.html' with product=combo %}

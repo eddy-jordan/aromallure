@@ -411,6 +411,7 @@ button:hover, .btn:hover { background: #E0B92F; }
 
 /* ── Product Detail ───────────────────────────────────── */
 .back-link { display: inline-block; margin-bottom: 1.8rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.back-links { display: flex; flex-wrap: wrap; column-gap: 1.6rem; }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
 .detail-image {
   aspect-ratio: 4 / 5;
