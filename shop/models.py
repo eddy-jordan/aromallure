@@ -241,6 +241,11 @@ class Product(models.Model):
                   "image link, the same way as the first. Customers can swipe or tap between "
                   "the two on the product page."
     )
+    is_featured = models.BooleanField(
+        'Feature on the home page', default=False,
+        help_text="Tick to show this perfume in the 3D Featured collection at the top of the home page. "
+                  "The section appears once at least 3 perfumes with a photo are ticked; the newest 8 are shown."
+    )
     is_active = models.BooleanField(default=True, help_text="Uncheck to hide from the store without deleting.")
     show_in_banner = models.BooleanField(
         'Show in banner', default=False,

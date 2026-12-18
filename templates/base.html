@@ -540,6 +540,96 @@
     })();
   </script>
 
+<script>
+  // Depth for the perfume cards. With a mouse, a card leans toward the pointer, a soft
+  // gold shine follows it and the photo shifts slightly, so the card seems to float.
+  // On a phone, cards instead lean a little as they pass through the screen, and the
+  // two columns curve gently toward the middle. It all runs on the page's own cards (so
+  // it keeps working after the filters swap them), only moves transform and opacity, and
+  // is skipped for visitors who ask for reduced motion.
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var CARD = '.product-card';
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var frame = 0;
+
+    function reset(card) {
+      if (!card) return;
+      card.removeAttribute('data-tilt');
+      ['--rx', '--ry', '--mx', '--my', '--px', '--py'].forEach(function (name) { card.style.removeProperty(name); });
+    }
+
+    if (fine) {
+      var current = null;
+      var pending = null;
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var card = e.target.closest ? e.target.closest(CARD) : null;
+        if (card !== current) { reset(current); current = card; }
+        if (!card) return;
+        pending = { card: card, x: e.clientX, y: e.clientY };
+        if (frame) return;
+        frame = requestAnimationFrame(function () {
+          frame = 0;
+          var p = pending; if (!p) return;
+          var box = p.card.getBoundingClientRect();
+          var fx = Math.max(0, Math.min(1, (p.x - box.left) / box.width));
+          var fy = Math.max(0, Math.min(1, (p.y - box.top) / box.height));
+          p.card.setAttribute('data-tilt', 'pointer');
+          p.card.style.setProperty('--rx', ((0.5 - fy) * 10).toFixed(2));
+          p.card.style.setProperty('--ry', ((fx - 0.5) * 12).toFixed(2));
+          p.card.style.setProperty('--mx', (fx * 100).toFixed(1) + '%');
+          p.card.style.setProperty('--my', (fy * 100).toFixed(1) + '%');
+          p.card.style.setProperty('--px', ((0.5 - fx) * 10).toFixed(1) + 'px');
+          p.card.style.setProperty('--py', ((0.5 - fy) * 10).toFixed(1) + 'px');
+        });
+      }, { passive: true });
+      // The pointer left the window.
+      document.documentElement.addEventListener('mouseleave', function () { reset(current); current = null; });
+      return;
+    }
+
+    // Touch screens: lean by position on the screen.
+    function lean() {
+      frame = 0;
+      var vh = window.innerHeight, vw = window.innerWidth;
+      var cards = document.querySelectorAll(CARD), seen = [];
+      for (var i = 0; i < cards.length; i++) {
+        var box = cards[i].getBoundingClientRect();
+        if (box.bottom < -40 || box.top > vh + 40) { continue; }
+        seen.push([cards[i], box]);
+      }
+      seen.forEach(function (item) {
+        var card = item[0], box = item[1];
+        var t = Math.max(-1, Math.min(1, ((box.top + box.height / 2) - vh / 2) / (vh / 2)));
+        var side = Math.max(-1, Math.min(1, ((box.left + box.width / 2) - vw / 2) / (vw / 2)));
+        card.setAttribute('data-tilt', 'scroll');
+        card.style.setProperty('--rx', (t * -5).toFixed(2));
+        card.style.setProperty('--ry', (side * -5).toFixed(2));
+        card.style.setProperty('--mx', (50 + side * 30).toFixed(1) + '%');
+        card.style.setProperty('--my', (50 + t * 35).toFixed(1) + '%');
+        card.style.setProperty('--px', (side * -3).toFixed(1) + 'px');
+        card.style.setProperty('--py', (t * -3).toFixed(1) + 'px');
+      });
+    }
+    function queue() { if (!frame) frame = requestAnimationFrame(lean); }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('load', queue);
+    document.addEventListener('DOMContentLoaded', queue);
+    // Cards the filters or "Show more" add after the page loads.
+    new MutationObserver(function (changes) {
+      for (var i = 0; i < changes.length; i++) {
+        for (var j = 0; j < changes[i].addedNodes.length; j++) {
+          var node = changes[i].addedNodes[j];
+          if (node.nodeType === 1 && (node.matches(CARD) || node.querySelector(CARD))) { queue(); return; }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    queue();
+  })();
+</script>
+
 {% if season == 'newyear' %}
 <script>
   // Soft gold, silver and champagne confetti drifting down behind the page for

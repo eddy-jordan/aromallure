@@ -3070,3 +3070,116 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
 .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery-thumb:hover { background: var(--panel); opacity: 0.85; }
 .gallery-thumb.is-active { border: 2px solid var(--gold); opacity: 1; }
+
+/* ── Depth on the perfume cards ─────────────────────────────────────────── */
+/* A resting shadow lifts every card off the page. The tilt below is driven by the
+   script in base.html through --rx/--ry (degrees), --mx/--my (where the shine sits)
+   and --px/--py (how far the photo shifts); a card is only given a 3D transform
+   while it is tilting, so everything else keeps its normal, crisp rendering. */
+.product-card { position: relative; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important; }
+[data-theme="light"] .product-card { box-shadow: 0 8px 20px rgba(120, 90, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important; }
+
+.product-card::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s ease;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 238, 180, 0.30), rgba(255, 238, 180, 0.08) 38%, transparent 62%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-card[data-tilt] {
+    transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) translateY(var(--lift, 0px));
+    transition: transform 0.14s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    will-change: transform;
+  }
+  .product-card[data-tilt]::after { opacity: 1; }
+  .product-card[data-tilt] .product-thumb img,
+  .product-card[data-tilt] .product-thumb .bottle-icon {
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.08);
+    transition: transform 0.14s ease-out;
+  }
+  /* what the card hover used to do, now that the card is tilting: raise it more, and
+     let its shadow fall away from the lean */
+  .product-card[data-tilt="pointer"] {
+    --lift: -6px;
+    box-shadow:
+      calc(var(--ry, 0) * -1.6px) calc(18px + var(--rx, 0) * 1.4px) 38px rgba(0, 0, 0, 0.42),
+      0 0 28px rgba(var(--gold-rgb), 0.2) !important;
+  }
+  [data-theme="light"] .product-card[data-tilt="pointer"] {
+    box-shadow:
+      calc(var(--ry, 0) * -1.6px) calc(18px + var(--rx, 0) * 1.4px) 34px rgba(120, 90, 20, 0.24),
+      0 0 24px rgba(var(--gold-rgb), 0.18) !important;
+  }
+  .product-card[data-tilt="scroll"]::after { opacity: 0.7; }
+}
+
+/* ── Featured collection (home page) ────────────────────────────────────── */
+/* A swipeable row by default. When the script adds .is-3d the section grows tall and its
+   inner frame sticks to the screen while the page scrolls: the camera (the track's
+   translateZ) flies down a corridor of bottles. */
+.featured-head { text-align: center; padding: 2.6rem 1.2rem 0.6rem; }
+.featured-head h2 { margin: 0.35rem 0 0; }
+.featured-track {
+  display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 1.2rem max(1.2rem, calc((100vw - 1200px) / 2)) 2.4rem;
+}
+.featured-track::-webkit-scrollbar { display: none; }
+.featured-foot, .featured-meter, .featured-dust { display: none; }
+.stage-card { flex: 0 0 min(240px, 64vw); scroll-snap-align: center; display: block; color: inherit; text-decoration: none; }
+.stage-card:hover { text-decoration: none; }
+.stage-card-inner {
+  display: block; overflow: hidden; background: var(--panel); border: 1px solid var(--gold-soft);
+  border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+[data-theme="light"] .stage-card-inner { box-shadow: 0 10px 24px rgba(120, 90, 20, 0.16); }
+.stage-card:hover .stage-card-inner, .stage-card:focus-visible .stage-card-inner,
+.stage-card.is-focus .stage-card-inner { border-color: var(--gold); box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4), 0 0 30px rgba(var(--gold-rgb), 0.28); }
+.stage-photo { display: block; position: relative; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--bottle-bg-start), var(--bottle-bg-end)); overflow: hidden; }
+.stage-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.stage-card:hover .stage-photo img { transform: scale(1.06); }
+.stage-info { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.9rem 1rem 1.15rem; text-align: center; }
+.stage-brand { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.stage-name { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.08rem; color: var(--cream); line-height: 1.25; }
+.stage-price { color: var(--gold); font-size: 0.95rem; }
+.stage-card.is-out { opacity: 0.7; }
+
+.featured.is-3d { height: calc(100vh - var(--nav-h, 0px) + (var(--n) - 1) * 36vh + 40vh); }
+.featured.is-3d .featured-pin {
+  position: sticky; top: var(--nav-h, 0px); height: calc(100vh - var(--nav-h, 0px)); overflow: hidden;
+  perspective: 1100px; perspective-origin: calc(50% + var(--lx, 0) * 1%) calc(46% + var(--ly, 0) * 1%);
+  background: radial-gradient(760px 480px at 50% 46%, rgba(var(--gold-rgb), 0.15), transparent 70%);
+}
+.featured.is-3d .featured-pin::before {   /* a soft glow on the floor of the corridor */
+  content: ''; position: absolute; left: 50%; bottom: -12%; width: 80%; height: 38%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(var(--gold-rgb), 0.22), transparent); pointer-events: none;
+}
+.featured.is-3d .featured-head { position: absolute; z-index: 4; inset: 0 0 auto 0; padding: 1.2rem 1rem 0; pointer-events: none; }
+.featured.is-3d .featured-track {
+  position: absolute; inset: 0; display: block; overflow: visible; padding: 0; scroll-snap-type: none;
+  transform-style: preserve-3d; will-change: transform;
+}
+.featured.is-3d .stage-card { position: absolute; left: 50%; top: 50%; width: var(--cw, 260px); flex: none; will-change: opacity; }
+.featured.is-3d .stage-card-inner { animation: stage-bob 6s ease-in-out infinite alternate; }
+.featured.is-3d .stage-card:nth-child(even) .stage-card-inner { animation-delay: -3s; }
+@keyframes stage-bob { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.featured.is-3d .featured-foot {
+  display: flex; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 0 1.4rem 1rem;
+  align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+}
+.featured-count { min-width: 5.5em; }
+.featured-hint { text-align: center; transition: opacity 0.5s ease; }
+.featured-skip { min-width: 5.5em; text-align: right; color: var(--gold); white-space: nowrap; }
+.featured.is-3d .featured-meter { display: block; position: absolute; z-index: 4; right: 1.1rem; top: 50%; width: 2px; height: 160px; margin-top: -80px; background: rgba(var(--gold-rgb), 0.25); pointer-events: none; }
+.featured-meter i { position: absolute; left: -2px; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.featured.is-3d .featured-dust { display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.featured-dust i {
+  position: absolute; bottom: -10px; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%;
+  background: radial-gradient(circle, #FFF0BE, rgba(240, 200, 100, 0.2)); opacity: 0; animation: stage-rise var(--d, 12s) linear infinite;
+}
+@keyframes stage-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-85vh); } }
+@media (max-width: 640px) {
+  .featured.is-3d .featured-foot { font-size: 0.64rem; letter-spacing: 0.1em; padding: 0 1rem 0.8rem; }
+  .featured.is-3d .featured-hint { display: none; }
+  .featured.is-3d .featured-meter { right: 0.5rem; }
+}
