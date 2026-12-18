@@ -58,16 +58,28 @@ def remove_from_category(modeladmin, request, queryset):
     modeladmin.message_user(request, f'{updated} perfume(s) removed from Designer / Niche.')
 
 
+@admin.action(description='Prepare floating photos now (background removal)')
+def prepare_floating_photos(modeladmin, request, queryset):
+    from .cutouts import prepare_in_background
+    urls = [product.cutout_url for product in queryset]
+    urls = [url for url in urls if url]
+    prepare_in_background(urls)
+    modeladmin.message_user(
+        request,
+        f'Preparing {len(urls)} floating photo(s) in the background. This can take a minute or two; '
+        f'until a photo is ready the catalogue shows the normal one.')
+
+
 class ProductAdmin(admin.ModelAdmin):
     list_display        = ['name', 'brand', 'price', 'sale_price', 'stock', 'concentration', 'category', 'is_active', 'created_at']
     list_filter         = ['category', 'brand', 'concentration', 'is_active']
     search_fields       = ['name', 'brand', 'scent_notes']
     prepopulated_fields = {'slug': ('name',)}
     list_editable       = ['price', 'sale_price', 'stock', 'is_active']
-    actions             = [add_to_designer_niche, remove_from_category]
+    actions             = [add_to_designer_niche, remove_from_category, prepare_floating_photos]
     fields              = ['name', 'slug', 'brand', 'category', 'description', 'scent_notes',
                            'concentration', 'volume_ml', 'price', 'sale_price', 'stock',
-                           'image_url', 'image', 'image_url_2', 'is_active']
+                           'image_url', 'image', 'image_url_2', 'float_bottle', 'is_active']
 
     def get_queryset(self, request):
         # Mystery box prices and combos are edited on their own pages.

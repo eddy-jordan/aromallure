@@ -3112,3 +3112,39 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
   }
   .product-card[data-tilt="scroll"]::after { opacity: 0.7; }
 }
+
+/* ── Floating bottles on the catalogue cards ────────────────────────────── */
+/* The photo has its background removed (shop/cutouts.py), so the bottle sits on a soft
+   gold glow with a shadow under it and drifts up and down a little. If the cutout is not
+   ready the page swaps back to the plain photo and drops .is-float, so none of this
+   applies. */
+.product-thumb.is-float {
+  background:
+    radial-gradient(ellipse 72% 56% at 50% 44%, rgba(var(--gold-rgb), 0.22), transparent 72%),
+    linear-gradient(160deg, var(--bottle-bg-start), var(--bottle-bg-end));
+}
+.product-thumb.is-float::before {   /* the shadow on the "floor" under the bottle */
+  content: ''; position: absolute; left: 50%; bottom: 7%; width: 64%; height: 6%; margin-left: -32%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); filter: blur(3px);
+  pointer-events: none; transform-origin: center;
+}
+[data-theme="light"] .product-thumb.is-float::before { background: radial-gradient(closest-side, rgba(90, 65, 10, 0.32), transparent); }
+.product-thumb img.thumb-cutout {
+  position: relative; z-index: 1; box-sizing: border-box; object-fit: contain; padding: 6% 5% 12%;
+}
+.product-card:hover .product-thumb img.thumb-cutout { transform: scale(1.05); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* only the cards on screen drift (the reveal script marks those with .is-revealed); `translate` is
+     used so it never fights the hover and tilt transforms */
+  .product-card.is-revealed .product-thumb.is-float img.thumb-cutout { animation: bottle-float 5.5s ease-in-out infinite alternate; animation-delay: var(--float-delay, 0s); }
+  .product-card.is-revealed .product-thumb.is-float::before { animation: bottle-shadow 5.5s ease-in-out infinite alternate; animation-delay: var(--float-delay, 0s); }
+  .product-card:nth-child(3n + 2) { --float-delay: -1.8s; }
+  .product-card:nth-child(3n) { --float-delay: -3.6s; }
+  /* with the pointer or phone lean on, the bottle shifts further than the card, which is what makes it float */
+  .product-card[data-tilt] .product-thumb img.thumb-cutout {
+    transform: translate3d(calc(var(--px, 0px) * 2.6), calc(var(--py, 0px) * 2.6), 0) scale(1.05);
+  }
+}
+@keyframes bottle-float { from { translate: 0 3px; } to { translate: 0 -8px; } }
+@keyframes bottle-shadow { from { transform: scale(1); opacity: 1; } to { transform: scale(0.84); opacity: 0.7; } }

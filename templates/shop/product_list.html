@@ -127,8 +127,10 @@
     {% for card in boxes %}{% include 'shop/_box_card.html' %}{% endfor %}
     {% for product in products %}
     <a href="{% url 'product_detail' product.slug %}" class="product-card{% if not product.in_stock %} is-out{% endif %}" data-reveal>
-      <div class="product-thumb">
-        {% if product.image_url %}
+      <div class="product-thumb{% if product.cutout_url %} is-float{% endif %}">
+        {% if product.cutout_url %}
+          <img class="thumb-cutout" src="{{ product.cutout_url }}" alt="{{ product.name }}" data-fallback="{{ product.photos.0 }}" onerror="this.onerror=null;this.src=this.dataset.fallback;this.classList.remove('thumb-cutout');this.parentNode.classList.remove('is-float')">
+        {% elif product.image_url %}
           <img src="{{ product.image_url }}" alt="{{ product.name }}">
         {% elif product.image %}
           <img src="{{ product.image.url }}" alt="{{ product.name }}">
