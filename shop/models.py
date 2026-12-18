@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import User
@@ -242,6 +241,9 @@ class Product(models.Model):
                   "image link, the same way as the first. Customers can swipe or tap between "
                   "the two on the product page."
     )
+    # No longer used: the floating bottles it controlled were taken out. The column stays (the
+    # database does not allow a new perfume without it) so nothing has to change on deploy; a
+    # later clean-up can drop it together with is_featured.
     float_bottle = models.BooleanField(
         'Float on the catalogue', default=True,
         help_text="On: the catalogue shows this perfume's photo with the background removed, so the bottle "
@@ -286,19 +288,7 @@ class Product(models.Model):
             return self.name
         return f"{self.brand} — {self.name}"
 
-    @property
-    def cutout_url(self):
-        """The photo with its background removed, for the floating bottle on catalogue
-        cards, or '' when this perfume should show its plain photo."""
-        if self.box_id or self.is_combo or not self.float_bottle or not self.photos:
-            return ''
-        from .cutouts import cutout_url
-        return cutout_url(self.photos[0])
-
     def save(self, *args, **kwargs):
-        before = None
-        if self.pk and not self.box_id:
-            before = Product.objects.filter(pk=self.pk).values_list('image_url', 'float_bottle').first()
         if self.box_id:
             # A box price is named after its box, and shows or hides with it.
             self.name = self.box.option_name(self.price)
@@ -316,12 +306,6 @@ class Product(models.Model):
                 counter += 1
             self.slug = slug
         super().save(*args, **kwargs)
-        if not self.box_id and before != (self.image_url, self.float_bottle) and self.cutout_url \
-                and getattr(settings, 'FLOATING_BOTTLES_WARM', False):
-            # A new photo (or the box just ticked): have Cloudinary make the cutout now, in the
-            # background, so the first customer already gets it. Mystery box prices never do.
-            from .cutouts import prepare_in_background
-            prepare_in_background([self.cutout_url])
 
     def get_absolute_url(self):
         if self.box_id:

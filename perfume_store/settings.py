@@ -265,14 +265,6 @@ SITE_URL = os.environ.get('SITE_URL', '' if DEBUG else 'https://aromallure.store
 # photo URL instead.
 SHARE_PREVIEW_RESIZE = os.environ.get('SHARE_PREVIEW_RESIZE', 'True') == 'True'
 
-# Floating bottles: the catalogue shows each perfume's photo with its background taken
-# out (Cloudinary does this from the photo's address, see shop/cutouts.py). Set
-# FLOATING_BOTTLES=False in the environment to go back to the plain photos everywhere.
-# FLOATING_BOTTLES_WARM asks Cloudinary for a cutout as soon as a perfume is saved (on by
-# default on Render, off when running locally).
-FLOATING_BOTTLES = os.environ.get('FLOATING_BOTTLES', 'True') == 'True'
-FLOATING_BOTTLES_WARM = os.environ.get('FLOATING_BOTTLES_WARM', str(not DEBUG)) == 'True'
-
 # Sales (name, start, end, on/off) are managed in the admin under "Sales";
 # see shop/sale.py. Nothing to configure here.
 

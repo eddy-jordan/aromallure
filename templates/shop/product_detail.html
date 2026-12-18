@@ -68,10 +68,8 @@
     <div class="related-grid">
       {% for p in related %}
       <a href="{% url 'product_detail' p.slug %}" class="product-card{% if not p.in_stock %} is-out{% endif %}" data-reveal>
-        <div class="product-thumb{% if p.cutout_url %} is-float{% endif %}">
-          {% if p.cutout_url %}
-            <img class="thumb-cutout" src="{{ p.cutout_url }}" alt="{{ p.name }}" data-fallback="{{ p.photos.0 }}" onerror="this.onerror=null;this.src=this.dataset.fallback;this.classList.remove('thumb-cutout');this.parentNode.classList.remove('is-float')">
-          {% elif p.image_url %}
+        <div class="product-thumb">
+          {% if p.image_url %}
             <img src="{{ p.image_url }}" alt="{{ p.name }}">
           {% elif p.image %}
             <img src="{{ p.image.url }}" alt="{{ p.name }}">
