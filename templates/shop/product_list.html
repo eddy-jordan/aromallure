@@ -227,7 +227,10 @@
   // of the collection. If anything goes wrong it falls back to a normal page
   // load, and without JavaScript the plain links and the Apply button work.
   (function () {
-    var grid = document.querySelector('.product-grid');
+    // The combo and diffuser rows above have grids of their own, so always name
+    // the collection's: the first grid on the page is not necessarily it.
+    var GRID = '#collection .product-grid';
+    var grid = document.querySelector(GRID);
     var moreArea = document.querySelector('.load-more-area');
     var anchor = document.getElementById('collection');
     if (!grid || !moreArea || !anchor || !window.fetch || !window.DOMParser) return;
@@ -305,7 +308,7 @@
         .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.text(); })
         .then(function (html) {
           var doc = new DOMParser().parseFromString(html, 'text/html');
-          var cards = doc.querySelectorAll('.product-grid .product-card');
+          var cards = doc.querySelectorAll(GRID + ' .product-card');
           var area = doc.querySelector('.load-more-area');
           if (!area || cards.length <= already) throw new Error('unexpected page');
           var added = [];
@@ -330,7 +333,7 @@
         .then(function (r) { if (!r.ok) throw new Error('bad status'); return r.text(); })
         .then(function (html) {
           var doc = new DOMParser().parseFromString(html, 'text/html');
-          var next = { grid: doc.querySelector('.product-grid') };
+          var next = { grid: doc.querySelector(GRID) };
           if (!next.grid) throw new Error('unexpected page');
           SWAP.forEach(function (sel) {
             next[sel] = doc.querySelector(sel);
