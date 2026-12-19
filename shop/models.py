@@ -502,3 +502,45 @@ class PaymentAttempt(models.Model):
 
     def __str__(self):
         return f'{self.reference} ({self.get_status_display()})'
+
+
+class Subscription(models.Model):
+    """A service the shop pays for. Reminder emails go out 5 days before, 3 days
+    before and on the day each payment is due (see shop/reminders.py)."""
+
+    name = models.CharField('Service', max_length=60)
+    used_for = models.CharField(max_length=120, blank=True, help_text="For example: Website hosting.")
+    amount = models.DecimalField('Amount (US$)', max_digits=8, decimal_places=2, null=True, blank=True)
+    due_date = models.DateField(help_text="The next date payment is due.")
+    repeat_months = models.PositiveSmallIntegerField(
+        'Repeats every (months)', default=1,
+        help_text="1 = every month, 3 = every three months. The reminders carry on by themselves "
+                  "for each following date. Enter 0 for a one-off payment."
+    )
+    is_active = models.BooleanField('Send reminders', default=True)
+
+    class Meta:
+        ordering = ['due_date', 'name']
+        verbose_name = 'payment reminder'
+        verbose_name_plural = 'payment reminders'
+
+    def __str__(self):
+        return self.name
+
+
+class ReminderSent(models.Model):
+    """One reminder email that has gone out, so it is never sent twice."""
+
+    subscription = models.ForeignKey(Subscription, on_delete=models.CASCADE, related_name='reminders')
+    due_date = models.DateField()
+    days_before = models.PositiveSmallIntegerField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-sent_at']
+        constraints = [
+            models.UniqueConstraint(fields=['subscription', 'due_date', 'days_before'], name='one_reminder_per_date_and_stage'),
+        ]
+
+    def __str__(self):
+        return f'{self.subscription} {self.due_date} ({self.days_before} days before)'

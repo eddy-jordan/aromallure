@@ -75,6 +75,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'shop.middleware.PaymentReminderMiddleware',
 ]
 
 ROOT_URLCONF = 'perfume_store.urls'
@@ -292,6 +293,15 @@ ORDER_ALERT_EMAILS = [
     for address in os.environ.get('ORDER_ALERT_EMAILS', '').split(',')
     if address.strip()
 ]
+
+# Payment reminders (see shop/reminders.py) go to the order-alert addresses unless
+# REMINDER_EMAILS names others. Sending on its own is on in production only.
+REMINDER_EMAILS = [
+    address.strip()
+    for address in os.environ.get('REMINDER_EMAILS', '').split(',')
+    if address.strip()
+] or ORDER_ALERT_EMAILS
+PAYMENT_REMINDERS_AUTO = os.environ.get('PAYMENT_REMINDERS_AUTO', str(not DEBUG)) == 'True'
 
 # ── Production security settings ────────────────────────────────────────────
 # These are only applied when DEBUG=False (i.e. on Render, not locally).

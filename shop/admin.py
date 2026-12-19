@@ -1,13 +1,15 @@
+from datetime import timedelta
+
 from django import forms
 from django.db import models
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import BannerImage, Combo, Diffuser, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, money_label
+from .models import BannerImage, Combo, Diffuser, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, Subscription, money_label
 from .admin_site import aromallure_admin
 from .banner import sized_url
 from .brands import brand_suggestions
@@ -146,6 +148,50 @@ class DiffuserAdmin(admin.ModelAdmin):
         if db_field.name == 'description':
             field.help_text = 'A short description of the scent. Press Enter to start a new line.'
         return field
+
+
+@admin.action(description='Send a test reminder email now')
+def send_test_reminder(modeladmin, request, queryset):
+    from .reminders import compose, deliver, next_due, recipients
+    today = timezone.localdate()
+    for subscription in queryset:
+        due = next_due(subscription, today)
+        subject, body = compose(subscription, due, max((due - today).days, 0))
+        try:
+            deliver(f'[Test] {subject}', body)
+        except Exception as error:
+            modeladmin.message_user(request, f'Could not send the test for {subscription.name}: {error}', messages.ERROR)
+        else:
+            modeladmin.message_user(request, f'Test reminder for {subscription.name} sent to {", ".join(recipients())}.')
+
+
+class SubscriptionAdmin(admin.ModelAdmin):
+    """Services the shop pays for. Emails go out 5 days before, 3 days before and
+    on the day each payment is due."""
+    list_display = ['name', 'amount', 'next_payment', 'reminder_days', 'repeat_months', 'is_active', 'last_sent']
+    list_editable = ['is_active']
+    fields = ['name', 'used_for', 'amount', 'due_date', 'repeat_months', 'is_active']
+    actions = [send_test_reminder]
+
+    @admin.display(description='Next payment due')
+    def next_payment(self, obj):
+        from .reminders import next_due
+        return next_due(obj, timezone.localdate())
+
+    @admin.display(description='Emails go out on')
+    def reminder_days(self, obj):
+        from .reminders import STAGES, next_due
+        today = timezone.localdate()
+        due = next_due(obj, today)
+        if not obj.is_active or due < today:
+            return '-'
+        days = [due - timedelta(days=before) for before in STAGES]
+        return ', '.join(f'{day.day} {day:%b}' for day in days)
+
+    @admin.display(description='Last reminder sent')
+    def last_sent(self, obj):
+        last = obj.reminders.first()
+        return timezone.localtime(last.sent_at).strftime('%d %b %Y %H:%M') if last else '-'
 
 
 class BoxPriceFormSet(forms.BaseInlineFormSet):
@@ -287,6 +333,7 @@ aromallure_admin.register(Product, ProductAdmin)
 aromallure_admin.register(MysteryBox, MysteryBoxAdmin)
 aromallure_admin.register(Combo, ComboAdmin)
 aromallure_admin.register(Diffuser, DiffuserAdmin)
+aromallure_admin.register(Subscription, SubscriptionAdmin)
 aromallure_admin.register(Order, OrderAdmin)
 aromallure_admin.register(User, UserAdmin)
 aromallure_admin.register(Group, GroupAdmin)
