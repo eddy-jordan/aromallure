@@ -49,11 +49,13 @@ def checkout_url_for(request, order):
 
     base = public_base(request)
     reference = f'AROMA-{order.id}-{secrets.token_hex(4).upper()}'
+    back = (reverse('moolre_return', args=[order.id]) if order.user_id
+            else reverse('guest_moolre_return', args=[order.id, order.guest_key()]))
     url = moolre.create_payment_link(
         reference=reference,
         amount=order.total_price,
         callback_url=base + reverse('moolre_callback'),
-        redirect_url=base + reverse('moolre_return', args=[order.id]),
+        redirect_url=base + back,
         order_id=order.id,
     )
     PaymentAttempt.objects.create(

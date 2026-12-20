@@ -28,7 +28,12 @@ class CheckoutForm(forms.ModelForm):
 
     class Meta:
         model = Order
-        fields = ['full_name', 'shipping_address', 'phone_number']
+        fields = ['full_name', 'email', 'shipping_address', 'phone_number']
+        labels = {'email': 'Email (optional)'}
+        # autocomplete lets the phone fill these in with one tap
         widgets = {
-            'shipping_address': forms.Textarea(attrs={'rows': 3}),
+            'full_name': forms.TextInput(attrs={'autocomplete': 'name'}),
+            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
+            'shipping_address': forms.Textarea(attrs={'rows': 3, 'autocomplete': 'street-address'}),
+            'phone_number': forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'}),
         }

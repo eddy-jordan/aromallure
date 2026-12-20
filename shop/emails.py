@@ -18,7 +18,7 @@ logger = logging.getLogger('shop')
 
 
 def send_order_confirmation_email(order):
-    if not order.user.email:
+    if not order.contact_email:
         return
 
     api_key = os.environ.get('RESEND_API_KEY', '')
@@ -28,7 +28,12 @@ def send_order_confirmation_email(order):
 
     resend.api_key = api_key
 
-    context   = {'order': order, 'store_name': settings.SITE_NAME}
+    # A guest has no "My Orders", so their email carries the link to this one.
+    order_url = ''
+    if not order.user_id:
+        order_url = (getattr(settings, 'SITE_URL', '').rstrip('/')
+                     + reverse('guest_order', args=[order.pk, order.guest_key()]))
+    context   = {'order': order, 'store_name': settings.SITE_NAME, 'order_url': order_url}
     subject   = f"Your {settings.SITE_NAME} order #{order.id} is confirmed"
     text_body = render_to_string('shop/email/order_confirmation_email.txt', context)
     html_body = render_to_string('shop/email/order_confirmation_email.html', context)
@@ -38,7 +43,7 @@ def send_order_confirmation_email(order):
 
     resend.Emails.send({
         "from":    from_email,
-        "to":      [order.user.email],
+        "to":      [order.contact_email],
         "subject": subject,
         "text":    text_body,
         "html":    html_body,
@@ -100,6 +105,8 @@ def send_owner_alert(order, kind):
             order.full_name,
             order.phone_number,
             order.shipping_address,
+            *([order.contact_email] if order.contact_email else []),
+            *([] if order.user_id else ['(Bought as a guest, without an account.)']),
             *(['', f'Open the order: {link}'] if link else []),
         ])
 

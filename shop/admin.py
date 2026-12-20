@@ -317,13 +317,17 @@ class PaymentAttemptInline(admin.TabularInline):
 
 
 class OrderAdmin(admin.ModelAdmin):
-    list_display    = ['id', 'user', 'full_name', 'status', 'payment_method',
+    list_display    = ['id', 'account', 'full_name', 'status', 'payment_method',
                        'payment_reference', 'total_price', 'created_at']
     list_filter     = ['status', 'payment_method', 'created_at']
-    search_fields   = ['full_name', 'user__username', 'phone_number', 'payment_reference']
+    search_fields   = ['full_name', 'user__username', 'email', 'phone_number', 'payment_reference']
     inlines         = [OrderItemInline, PaymentAttemptInline]
     readonly_fields = ['total_price', 'payment_reference', 'created_at', 'updated_at']
     actions         = [mark_as_paid]
+
+    @admin.display(description='Account', ordering='user')
+    def account(self, obj):
+        return obj.user or 'Guest'
 
 
 aromallure_admin.register(Sale, SaleAdmin)

@@ -7,12 +7,24 @@
   <div class="checkout-grid">
     <form method="post" class="checkout-form">
       {% csrf_token %}
+      {% if not user.is_authenticated %}
+      <p class="guest-note">
+        <strong>No account needed.</strong> Fill in your details and continue.
+        <span>Have an account? <a href="{% url 'login' %}?next={% url 'checkout' %}">Log in</a></span>
+      </p>
+      {% endif %}
       <h3 class="label-small">Shipping Details</h3>
 
       <div class="form-group">
         <label for="{{ form.full_name.id_for_label }}">Full Name</label>
         {{ form.full_name }}
         {{ form.full_name.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        <span class="helptext">We'll send your order confirmation here.</span>
+        {{ form.email.errors }}
       </div>
       <div class="form-group">
         <label for="{{ form.shipping_address.id_for_label }}">Shipping Address</label>

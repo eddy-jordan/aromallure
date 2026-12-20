@@ -25,6 +25,10 @@
           </tr>
         </table>
 
+        {% if order_url %}
+        <p style="font-size:0.9rem; margin:1.5rem 0 0;"><a href="{{ order_url }}" style="color:#C9A227;">View your order</a></p>
+        {% endif %}
+
         <p style="color:#A89A82; font-size:0.8rem; margin-top:2rem;">
           Shipping to: {{ order.full_name }}, {{ order.shipping_address }}, {{ order.phone_number }}
         </p>

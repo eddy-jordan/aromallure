@@ -17,7 +17,9 @@ SHIPPING TO
 {{ order.shipping_address }}
 {{ order.phone_number }}
 
-Your order will be processed once payment is confirmed.
+{% if order_url %}View your order: {{ order_url }}
+
+{% endif %}Your order will be processed once payment is confirmed.
 We will notify you when your order has been shipped.
 
 Thank you for shopping with {{ store_name }}.

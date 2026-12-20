@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.utils.crypto import salted_hmac
 from django.db import models
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -431,7 +432,12 @@ class Order(models.Model):
         ('CASH', 'Cash on Delivery'),
     ]
 
-    user             = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
+    # Empty for a guest: nobody has to sign up to buy.
+    user             = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders',
+                                         null=True, blank=True)
+    # db_default: the old code, still serving while a deploy migrates, leaves this out.
+    email            = models.EmailField(blank=True, default='', db_default='',
+                                         help_text='For the order confirmation.')
     full_name        = models.CharField(max_length=150)
     shipping_address = models.TextField()
     phone_number     = models.CharField(max_length=30)
@@ -449,7 +455,19 @@ class Order(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Order #{self.pk} — {self.user.username} ({self.status})"
+        who = self.user.username if self.user else f'{self.full_name}, guest'
+        return f"Order #{self.pk} — {who} ({self.status})"
+
+    @property
+    def contact_email(self):
+        """Where to write about this order; empty if the customer gave nothing."""
+        return self.email or (self.user.email if self.user else '')
+
+    def guest_key(self):
+        """The secret part of a guest's link to their order. Order numbers can be
+        guessed; this can't."""
+        return salted_hmac('shop.guest-order', f'{self.pk}:{self.created_at.isoformat()}',
+                           algorithm='sha256').hexdigest()[:32]
 
     def recalculate_total(self):
         total = sum(item.subtotal for item in self.items.all())

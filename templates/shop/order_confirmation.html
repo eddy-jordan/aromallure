@@ -17,6 +17,13 @@
     </p>
   </div>
 
+  {% if not order.user %}
+  <p class="guest-note">
+    Keep your order number, <strong>#{{ order.id }}</strong>, in case you need to contact us.
+    {% if order.email and order.status != 'PAID' %}<span>We'll email your confirmation to {{ order.email }} once payment is confirmed.</span>{% endif %}
+  </p>
+  {% endif %}
+
   <div class="order-summary">
     <h3 class="label-small">Items</h3>
     {% for item in order.items.all %}
@@ -47,7 +54,9 @@
 
   <div class="cart-actions">
     <a href="{% url 'product_list' %}" class="back-link">&larr; Continue Shopping</a>
+    {% if user.is_authenticated %}
     <a href="{% url 'order_history' %}" class="btn checkout-btn">View All Orders</a>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

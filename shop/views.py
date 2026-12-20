@@ -3,11 +3,13 @@ import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.conf import settings
 from django.http import Http404, JsonResponse
+from django.utils.crypto import constant_time_compare
 from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
@@ -196,7 +198,7 @@ def mystery_box_view(request, slug):
 @require_POST
 def add_to_cart(request, slug):
     """Anyone can add to cart, even anonymous visitors — the cart lives in
-    their session. Login is only required later, at checkout."""
+    their session. No account is needed, here or at checkout."""
     product = get_object_or_404(Product, slug=slug, is_active=True)
     return _add_to_cart(request, product)
 
@@ -279,7 +281,35 @@ def cart_remove(request, product_id):
     return redirect('cart_detail')
 
 
-@login_required
+# The orders a visitor placed without an account, kept in their session.
+GUEST_ORDERS_KEY = 'guest_orders'
+
+
+def _remember_guest_order(request, order):
+    mine = request.session.get(GUEST_ORDERS_KEY, [])
+    if order.pk not in mine:
+        request.session[GUEST_ORDERS_KEY] = mine + [order.pk]
+
+
+def _order_for(request, order_id, key=None):
+    """The order, if this visitor may see it: it is on their account, or they
+    placed it as a guest in this browser, or they have its secret link. Returns
+    None for a visitor who should be asked to log in."""
+    order = Order.objects.filter(pk=order_id).first()
+    if order is not None:
+        if order.user_id is None:
+            if key and constant_time_compare(key, order.guest_key()):
+                _remember_guest_order(request, order)
+                return order
+            if order.pk in request.session.get(GUEST_ORDERS_KEY, []):
+                return order
+        elif order.user_id == request.user.pk:
+            return order
+    if not request.user.is_authenticated:
+        return None
+    raise Http404
+
+
 def checkout(request):
     cart = Cart(request)
 
@@ -305,7 +335,7 @@ def checkout(request):
         if form.is_valid():
             with transaction.atomic():
                 order = form.save(commit=False)
-                order.user   = request.user
+                order.user   = request.user if request.user.is_authenticated else None
                 order.status = 'PENDING'
                 order.save()
 
@@ -344,6 +374,8 @@ def checkout(request):
 
                 order.recalculate_total()
                 request.session['pending_order_id'] = order.id
+                if order.user is None:
+                    _remember_guest_order(request, order)
 
             send_owner_alert(order, 'placed')
 
@@ -354,13 +386,15 @@ def checkout(request):
 
             return redirect('payment_initiate', order_id=order.id)
     else:
-        initial = {'full_name': request.user.get_full_name() or request.user.username}
+        initial = {}
+        if request.user.is_authenticated:
+            initial = {'full_name': request.user.get_full_name() or request.user.username,
+                       'email': request.user.email}
         form = CheckoutForm(initial=initial)
 
     return render(request, 'shop/checkout.html', {'form': form, 'cart': cart})
 
 
-@login_required
 def payment_initiate(request, order_id):
     """Shows the payment page: online payment through Moolre when its keys are
     set (with manual MoMo kept underneath as a backup), else Paystack's popup
@@ -369,7 +403,9 @@ def payment_initiate(request, order_id):
     the gateway, or by the store owner in the admin ("Mark as Paid"), never by
     a customer-reachable URL."""
     import os
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+    order = _order_for(request, order_id)
+    if order is None:
+        return redirect_to_login(request.get_full_path())
 
     if order.status == 'PAID':
         return redirect('order_confirmation', order_id=order.id)
@@ -384,7 +420,8 @@ def payment_initiate(request, order_id):
         'order': order,
         'paystack_public_key': paystack_public_key,
         'amount_pesewas': amount_pesewas,
-        'user_email': request.user.email,
+        # Paystack insists on an address; a guest may not have given one.
+        'user_email': order.contact_email or f'order{order.id}@aromallure.store',
         'moolre_enabled': moolre.is_enabled(),
         'momo_number':  django_settings.MOMO_NUMBER,
         'momo_name':    django_settings.MOMO_NAME,
@@ -455,17 +492,18 @@ def paystack_webhook(request):
     return HttpResponse(status=200)
 
 
-@login_required
 @require_POST
 def moolre_start(request, order_id):
     """Sends the customer to Moolre's secure checkout page for this order. The
     amount always comes from the order in our database, never from the browser."""
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+    order = _order_for(request, order_id)
+    if order is None:
+        return redirect_to_login(request.get_full_path())
     if order.status == 'PAID':
         return redirect('order_confirmation', order_id=order.id)
     if order.status != 'PENDING':
         messages.error(request, "This order can't be paid any more.")
-        return redirect('order_history')
+        return redirect('order_history' if request.user.is_authenticated else 'product_list')
     if not moolre.is_enabled():
         messages.error(request, "Online payment isn't available right now. "
                                 "Please pay manually using the instructions below.")
@@ -479,11 +517,12 @@ def moolre_start(request, order_id):
     return redirect(url)
 
 
-@login_required
-def moolre_return(request, order_id):
+def moolre_return(request, order_id, key=None):
     """Where Moolre sends the customer back to after the checkout page. Coming
     back proves nothing, so we ask Moolre what happened before saying anything."""
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+    order = _order_for(request, order_id, key)
+    if order is None:
+        return redirect_to_login(request.get_full_path())
     if order.status == 'PENDING' and moolre.is_configured():
         for attempt in order.payment_attempts.filter(status='STARTED')[:3]:
             try:
@@ -550,7 +589,6 @@ def moolre_callback(request):
     return HttpResponse(status=503 if result == 'pending' else 200)
 
 
-@login_required
 def payment_callback(request):
     """Handles Paystack's redirect back to our site after the customer
     completes payment on Paystack's hosted page. We don't trust this
@@ -561,11 +599,9 @@ def payment_callback(request):
     trxref    = request.GET.get('trxref', reference)
 
     if reference:
-        try:
-            order = Order.objects.get(
-                payment_reference=reference,
-                user=request.user
-            )
+        order = Order.objects.filter(payment_reference=reference).first()
+        if order and (order.user_id == request.user.pk if order.user_id
+                      else order.pk in request.session.get(GUEST_ORDERS_KEY, [])):
             if order.status == 'PAID':
                 cart = Cart(request)
                 cart.clear()
@@ -579,16 +615,15 @@ def payment_callback(request):
                     f"please check back shortly."
                 )
                 return redirect('order_confirmation', order_id=order.id)
-        except Order.DoesNotExist:
-            pass
 
     messages.error(request, "We couldn't verify your payment. Please contact us if money was deducted.")
-    return redirect('order_history')
+    return redirect('order_history' if request.user.is_authenticated else 'product_list')
 
 
-@login_required
-def order_confirmation(request, order_id):
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+def order_confirmation(request, order_id, key=None):
+    order = _order_for(request, order_id, key)
+    if order is None:
+        return redirect_to_login(request.get_full_path())
     return render(request, 'shop/order_confirmation.html', {'order': order})
 
 

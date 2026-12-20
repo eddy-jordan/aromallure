@@ -3213,3 +3213,18 @@ a.card-add-btn:hover { text-decoration: none; }
   .nav-links .nav-greeting,
   .nav-links .nav-greeting + .nav-divider { display: none !important; }
 }
+
+/* ── Buying without an account ──────────────────────────── */
+.guest-note {
+  margin: 0 0 1.4rem; padding: 0.8rem 1rem;
+  border: 1px solid var(--gold-soft); border-radius: 10px;
+  font-size: 0.9rem; color: var(--cream);
+}
+.guest-note span { display: block; margin-top: 0.2rem; font-size: 0.84rem; color: var(--muted); }
+.checkout-form .helptext { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); }
+/* The phone box matches the others, though it is type="tel" for the number keypad. */
+.checkout-form input[type="tel"] {
+  width: 100%; border: none; border-bottom: 1px solid var(--gold-soft);
+  font-size: 1rem; padding: 0.5rem 0.1rem; border-radius: 8px;
+}
+.checkout-form input[type="tel"]:focus { border-bottom-color: var(--gold); }
