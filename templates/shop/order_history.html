@@ -14,12 +14,12 @@
         <span></span>
       </div>
       {% for order in orders %}
-      <div class="cart-row">
-        <span>#{{ order.id }}</span>
-        <span>{{ order.created_at|date:"M d, Y" }}</span>
-        <span><span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span></span>
-        <span>GH₵{{ order.total_price }}</span>
-        <span><a href="{% url 'order_confirmation' order.id %}" class="btn-small">View</a></span>
+      <div class="cart-row order-row">
+        <span class="order-num">#{{ order.id }}</span>
+        <span class="order-date">{{ order.created_at|date:"M d, Y" }}</span>
+        <span class="order-status"><span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span></span>
+        <span class="order-total">GH₵{{ order.total_price }}</span>
+        <span class="order-view"><a href="{% url 'order_confirmation' order.id %}" class="btn-small">View</a></span>
       </div>
       {% endfor %}
     </div>

@@ -540,7 +540,6 @@ input[type="number"], input[type="tel"] {
 
 @media (max-width: 720px) {
   .checkout-grid { grid-template-columns: 1fr; }
-  .cart-row { grid-template-columns: 1fr; text-align: left; }
 }
 
 /* ── 404 page ─────────────────────────────────────────── */
@@ -1978,7 +1977,6 @@ input[type="number"], input[type="search"], textarea, select,
 
   /* Cart & checkout & payment: single column (already set, reinforce) */
   .checkout-grid, .payment-grid { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
-  .cart-row { grid-template-columns: 1fr !important; }
 
   /* MoMo payment card */
   .momo-details-card { margin-left: 0 !important; }
@@ -3228,3 +3226,46 @@ a.card-add-btn:hover { text-decoration: none; }
   font-size: 1rem; padding: 0.5rem 0.1rem; border-radius: 8px;
 }
 .checkout-form input[type="tel"]:focus { border-bottom-color: var(--gold); }
+
+/* ── Cart and My Orders on phones ───────────────────────── */
+/* Five columns don't fit, so each item becomes a small card: what it is and what
+   it comes to on top, the price under it, then quantity and Remove side by side.
+   The column headings have nothing to sit over, so they go. */
+@media (max-width: 720px) {
+  .cart-head { display: none; }
+  .cart-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "info sub" "price price" "qty remove";
+    gap: 0.45rem 1rem;
+    padding: 1.1rem 0;
+  }
+  .cart-item-info { grid-area: info; }
+  .cart-sub { grid-area: sub; align-self: start; text-align: right; color: var(--gold); font-weight: 500; white-space: nowrap; }
+  .cart-price { grid-area: price; font-size: 0.85rem; color: var(--muted); }
+  .cart-price::after { content: ' each'; }
+  .cart-qty { grid-area: qty; margin-top: 0.4rem; }
+  .cart-remove { grid-area: remove; margin-top: 0.4rem; justify-self: end; }
+  .cart-row form { margin: 0; }
+  .cart-row .qty-input { box-sizing: border-box; height: 44px; margin: 0 0.5rem 0 0; }
+  .cart-row .btn-small { box-sizing: border-box; height: 44px; margin: 0; padding: 0 1rem; }
+
+  /* My Orders */
+  .order-row { grid-template-areas: "num total" "date status" "view view"; }
+  .order-num { grid-area: num; font-weight: 600; }
+  .order-total { grid-area: total; text-align: right; color: var(--gold); font-weight: 500; }
+  .order-date { grid-area: date; font-size: 0.85rem; color: var(--muted); }
+  .order-status { grid-area: status; justify-self: end; }
+  .order-view { grid-area: view; margin-top: 0.4rem; }
+  .order-row .btn-small { display: flex; align-items: center; justify-content: center; width: 100%; }
+
+  /* The total sits in the middle, clear of the WhatsApp button, with a full-width
+     way forward under it. */
+  .cart-summary { justify-content: center; }
+  .cart-actions { flex-direction: column-reverse; align-items: stretch; gap: 1.1rem; }
+  .cart-actions .checkout-btn { box-sizing: border-box; display: block; width: 100%; margin: 0; text-align: center; }
+  .cart-actions .back-link { align-self: center; margin: 0; }
+}
+
+/* Every button has a little space above it, which left Update and Remove sitting
+   lower than the quantity box beside them. */
+.cart-row .btn-small { margin-top: 0; }

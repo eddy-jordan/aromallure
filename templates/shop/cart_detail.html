@@ -21,16 +21,16 @@
           <strong>{{ line.product.name }}</strong>
           <span class="product-brand">{% if line.product.is_combo %}Perfume combo{% elif line.product.is_diffuser %}Diffuser{% else %}{{ line.product.brand }}{% endif %}</span>
         </span>
-        <span>{% if line.product.on_sale %}<s class="price-was">GH₵{{ line.product.price }}</s> {% endif %}GH₵{{ line.unit_price }}</span>
-        <span>
+        <span class="cart-price">{% if line.product.on_sale %}<s class="price-was">GH₵{{ line.product.price }}</s> {% endif %}GH₵{{ line.unit_price }}</span>
+        <span class="cart-qty">
           <form action="{% url 'cart_update' line.product.id %}" method="post" class="qty-form">
             {% csrf_token %}
-            <input type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.product.stock }}" class="qty-input">
+            <input type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.product.stock }}" class="qty-input" aria-label="Quantity">
             <button type="submit" class="btn-small">Update</button>
           </form>
         </span>
-        <span>GH₵{{ line.subtotal }}</span>
-        <span>
+        <span class="cart-sub">GH₵{{ line.subtotal }}</span>
+        <span class="cart-remove">
           <form action="{% url 'cart_remove' line.product.id %}" method="post">
             {% csrf_token %}
             <button type="submit" class="btn-small btn-remove">Remove</button>
