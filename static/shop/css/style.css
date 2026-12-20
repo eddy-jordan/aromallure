@@ -1248,14 +1248,13 @@ button, .btn, input, textarea, select,
 [data-theme="light"] .footer-brand { color: var(--cream); }
 
 /* ── Mobile nav (≤ 768px) ─────────────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .navbar {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
     gap: 0.7rem;
     padding: 0.9rem 1.2rem;
-    position: relative;
   }
 
   /* Brand → top-left */
@@ -1392,7 +1391,7 @@ input, input:focus,
 .nav-overlay.nav-overlay-active { display: block; }
 
 /* ── Slide-in panel from right (mobile) ──────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .nav-links {
     display: flex !important;
     position: fixed;
@@ -1457,7 +1456,7 @@ input, input:focus,
 }
 
 /* ── Hide close button on desktop ────────────────────────── */
-@media (min-width: 769px) {
+@media (min-width: 1151px) {
   .nav-close-btn { display: none !important; }
   .nav-overlay { display: none !important; }
 
@@ -1530,7 +1529,7 @@ input, input:focus,
 .hamburger-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .hamburger-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   /* Grid layout: brand|icons top row, search full-width bottom row */
   .navbar {
     display: grid !important;
@@ -1630,7 +1629,7 @@ input, input:focus,
 }
 
 /* Desktop: ensure nav-right always shows */
-@media (min-width: 769px) {
+@media (min-width: 1151px) {
   .hamburger-btn { display: none !important; }
   .nav-close-btn { display: none !important; }
   .nav-overlay { display: none !important; }
@@ -1641,7 +1640,7 @@ input, input:focus,
 .brand { position: relative; z-index: 1; }
 
 /* ── Dropdown + hamburger fixes ──────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   /* Allow dropdown to overflow the navbar */
   .navbar, .sticky-nav {
     overflow: visible !important;
@@ -1663,7 +1662,7 @@ input, input:focus,
 /* ═══════════════════════════════════════════════════════════
    FINAL DROPDOWN FIX — simple flow, no absolute/fixed, no gold
    ═══════════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   /* Override ALL previous nav-links mobile rules */
   .nav-links,
   .nav-links.nav-menu-open {
@@ -1723,7 +1722,7 @@ input, input:focus,
 /* ═══════════════════════════════════════════════════════════
    PREMIUM DROPDOWN — luxury fragrance aesthetic
    ═══════════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
 
   .nav-links,
   .nav-links.nav-menu-open {
@@ -1826,7 +1825,7 @@ input, input:focus,
 }
 
 /* ── Reduce dropdown menu size ────────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .nav-links,
   .nav-links.nav-menu-open {
     padding: 0.7rem 0 1.1rem !important;
@@ -1851,7 +1850,7 @@ input, input:focus,
 }
 
 /* ── Hamburger: tighter line spacing, no tap highlight ───── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .hamburger-btn {
     gap: 3px !important;
     padding: 4px 3px !important;
@@ -1866,7 +1865,7 @@ input, input:focus,
 }
 
 /* ── Dropdown links aligned left ─────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .nav-links a,
   .nav-links .nav-greeting,
   .nav-links .logout-btn {
@@ -2011,7 +2010,7 @@ input[type="number"], input[type="search"], textarea, select,
 }
 
 /* ── Hamburger lines even closer together ────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .hamburger-btn {
     gap: 2px !important;
     height: 16px !important;
@@ -2030,7 +2029,7 @@ input[type="number"], input[type="search"], textarea, select,
   flex-shrink: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1150.98px) {
   .nav-links a.nav-link-icon {
     display: flex !important;
     align-items: center !important;
@@ -3046,14 +3045,6 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
   .navbar .nav-search { min-width: 220px; }
 }
 
-/* Between a phone and a laptop the extra Combos link would squeeze the search
-   box to a stub, so the dots and small icons in the menu step aside there. */
-@media (min-width: 769px) and (max-width: 1000px) {
-  .nav-links .nav-divider { display: none; }
-  .nav-links .nav-link-icon svg { display: none; }
-  .nav-links { gap: 0.8rem; }
-}
-
 /* On phones the homepage row shows two combos, so the collection isn't pushed
    far down the page; "See all combos" has the rest. */
 @media (max-width: 640px) {
@@ -3174,4 +3165,51 @@ a.card-add-btn:hover { text-decoration: none; }
   .cart-toast { left: 0.7rem; right: 4.4rem; bottom: 0.8rem; width: auto; max-width: none; gap: 0.6rem; transform: translateY(1rem); }
   .cart-toast.is-shown { transform: translateY(0); }
   .cart-toast-text { flex: 1; min-width: 0; }
+}
+
+/* ── Sticky navbar on phones and tablets ────────────────── */
+@media (max-width: 768px) {
+  /* Jumping to the collection must land below the taller two-row navbar. */
+  #collection { scroll-margin-top: 9rem; }
+}
+@media (max-width: 1150.98px) {
+  /* The open menu is part of the stuck navbar, so it has to fit on the screen
+     (a phone held sideways) and scroll by itself. */
+  .nav-links.nav-menu-open { max-height: calc(100vh - 10rem) !important; max-height: calc(100dvh - 10rem) !important; box-sizing: border-box; flex-wrap: nowrap !important; overflow: hidden auto !important; }
+}
+
+/* ── Menu button on tablets and small laptops ───────────── */
+/* The links no longer fit beside the search box here, so they live behind the
+   menu button, and the logo, search and icons keep to one row. */
+@media (min-width: 768.02px) and (max-width: 1150.98px) {
+  .navbar {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-rows: auto !important;
+    gap: 0.6rem 1.4rem !important;
+    padding: 0.9rem 1.8rem !important;
+  }
+  .brand { grid-column: 1 !important; grid-row: 1 !important; font-size: 1.35rem !important; gap: 0.5rem !important; }
+  .brand span { font-size: inherit !important; }
+  .brand-logo { height: 2.6rem !important; }
+  .navbar .nav-search { grid-column: 2 !important; grid-row: 1 !important; min-width: 0; width: 100%; justify-self: center; max-width: 460px !important; }
+  .nav-right { grid-column: 3 !important; grid-row: 1 !important; gap: 1rem !important; }
+  /* A panel hanging under the menu button, over the page, so opening it moves nothing. */
+  .nav-links, .nav-links.nav-menu-open {
+    position: absolute !important;
+    top: 100% !important;
+    right: 1.8rem !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 300px !important;
+    border: 1px solid var(--gold-soft) !important;
+    border-top: 2px solid var(--gold) !important;
+    border-radius: 0 0 14px 14px !important;
+    z-index: 200 !important;
+  }
+}
+
+/* A signed-in shopper has two more links; the greeting steps aside until they all fit. */
+@media (min-width: 1151px) and (max-width: 1365.98px) {
+  .nav-links .nav-greeting,
+  .nav-links .nav-greeting + .nav-divider { display: none !important; }
 }
