@@ -1,4 +1,5 @@
-<a href="{{ combo.get_absolute_url }}" class="product-card product-card--combo{% if not combo.in_stock %} is-out{% endif %}" data-reveal>
+<div class="product-card product-card--combo{% if not combo.in_stock %} is-out{% endif %}" data-reveal>
+  <a href="{{ combo.get_absolute_url }}" class="card-link">
   <div class="product-thumb">
     {% if combo.image_url %}
       <img src="{{ combo.image_url }}" alt="{{ combo.name }}">
@@ -18,4 +19,6 @@
     {% if combo.description %}<span class="product-meta">{{ combo.description|truncatechars:70 }}</span>{% endif %}
     <span class="product-price">{% include 'shop/_price.html' with product=combo %}</span>
   </div>
-</a>
+  </a>
+  {% include 'shop/_card_action.html' with item=combo %}
+</div>

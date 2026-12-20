@@ -1196,7 +1196,7 @@ button, .btn, input, textarea, select,
   text-decoration: none;
   color: var(--cream);
 }
-.cart-link svg { width: 22px; height: 22px; }
+.cart-link svg { width: 25px; height: 22px; }
 .cart-link:hover { color: var(--gold); }
 .cart-badge {
   position: absolute;
@@ -3120,4 +3120,58 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
       0 0 24px rgba(var(--gold-rgb), 0.18) !important;
   }
   .product-card[data-tilt="scroll"]::after { opacity: 0.7; }
+}
+
+/* ── Add to Cart on the cards ───────────────────────────── */
+/* A card is a link (photo and details) with its button under it, always showing,
+   and the buttons of a row line up along the bottom. */
+.product-card { display: flex; flex-direction: column; }
+.card-link { flex: 1; display: flex; flex-direction: column; color: inherit; }
+.card-link:hover { text-decoration: none; }
+.card-link:focus-visible { outline-offset: -3px !important; }
+.product-card .product-info { padding-bottom: 0.7rem; }
+.card-action { padding: 0 1.1rem 1.1rem; }
+.card-action form { margin: 0; }
+.card-add-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 0.6rem 0.5rem;
+  font-size: 0.76rem; letter-spacing: 0.07em; text-align: center; white-space: nowrap;
+}
+.card-add-btn svg { width: 19px; height: 17px; flex: none; }
+a.card-add-btn:hover { text-decoration: none; }
+.card-add-btn.is-added { background: var(--success); }
+@media (max-width: 768px) {
+  .card-action { padding: 0 0.7rem 0.8rem; }
+}
+
+/* The message after adding: what happened, and the way to the cart. */
+.cart-toast {
+  position: fixed; left: 50%; bottom: 1.2rem; z-index: 1200;
+  display: flex; align-items: center; gap: 0.9rem;
+  width: max-content; max-width: min(92vw, 520px); box-sizing: border-box;
+  padding: 0.7rem 0.7rem 0.7rem 1rem;
+  background: var(--panel); color: var(--cream);
+  border: 1px solid var(--success); border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  font-size: 0.86rem; line-height: 1.4;
+  transform: translate(-50%, 1rem); opacity: 0; visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.cart-toast.is-shown { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+.cart-toast[data-level="warning"] { border-color: var(--gold); }
+.cart-toast[data-level="error"] { border-color: var(--danger); }
+.cart-toast-link {
+  flex: none; padding: 0.5rem 0.8rem; border: 1px solid var(--gold); border-radius: 8px;
+  text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.06em; white-space: nowrap;
+}
+.cart-toast-link:hover { text-decoration: none; }
+.cart-toast button.cart-toast-close {
+  flex: none; width: auto; min-height: 0; margin: 0; padding: 0.2rem 0.4rem;
+  background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; letter-spacing: 0;
+}
+/* On phones it sits bottom left, clear of the WhatsApp and back-to-top buttons. */
+@media (max-width: 640px) {
+  .cart-toast { left: 0.7rem; right: 4.4rem; bottom: 0.8rem; width: auto; max-width: none; gap: 0.6rem; transform: translateY(1rem); }
+  .cart-toast.is-shown { transform: translateY(0); }
+  .cart-toast-text { flex: 1; min-width: 0; }
 }

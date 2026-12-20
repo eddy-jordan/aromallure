@@ -1,0 +1,11 @@
+{# The button under a card, always visible. "item" is a perfume, combo or diffuser. #}
+<div class="card-action">
+  {% if item.in_stock %}
+  <form action="{% url 'add_to_cart' item.slug %}" method="post" class="card-add-form">
+    {% csrf_token %}
+    <button type="submit" class="btn card-add-btn" aria-label="Add to Cart: {{ item.name }}">{% include 'shop/_cart_icon.html' %}<span>Add to Cart</span></button>
+  </form>
+  {% else %}
+  <button type="button" class="btn btn-disabled card-add-btn" disabled>Sold Out</button>
+  {% endif %}
+</div>

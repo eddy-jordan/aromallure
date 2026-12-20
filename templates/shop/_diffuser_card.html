@@ -1,4 +1,5 @@
-<a href="{{ diffuser.get_absolute_url }}" class="product-card product-card--diffuser{% if not diffuser.in_stock %} is-out{% endif %}" data-reveal>
+<div class="product-card product-card--diffuser{% if not diffuser.in_stock %} is-out{% endif %}" data-reveal>
+  <a href="{{ diffuser.get_absolute_url }}" class="card-link">
   <div class="product-thumb">
     {% if diffuser.image_url %}
       <img src="{{ diffuser.image_url }}" alt="{{ diffuser.name }}">
@@ -18,4 +19,6 @@
     {% if diffuser.description %}<span class="product-meta">{{ diffuser.description|truncatechars:70 }}</span>{% endif %}
     <span class="product-price">{% include 'shop/_price.html' with product=diffuser %}</span>
   </div>
-</a>
+  </a>
+  {% include 'shop/_card_action.html' with item=diffuser %}
+</div>

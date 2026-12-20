@@ -147,14 +147,7 @@
       </button>
 
       <a href="{% url 'cart_detail' %}" class="cart-link" aria-label="Cart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <path d="M8 8c0-2.2 1.8-4 4-4s4 1.8 4 4"/>
-          <path d="M3 9.5h18l-1.8 8.5a2 2 0 01-1.95 1.5H6.75A2 2 0 014.8 18L3 9.5z"/>
-          <line x1="3" y1="9.5" x2="21" y2="9.5"/>
-          <line x1="9" y1="9.5" x2="8.4" y2="19.5"/>
-          <line x1="12" y1="9.5" x2="12" y2="19.5"/>
-          <line x1="15" y1="9.5" x2="15.6" y2="19.5"/>
-        </svg>
+        {% include 'shop/_cart_icon.html' %}
         {% if cart_item_count > 0 %}<span class="cart-badge">{{ cart_item_count }}</span>{% endif %}
       </a>
 
@@ -218,6 +211,13 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+
+  {# Says what happened after "Add to Cart" on a card, with the way to the cart. #}
+  <div class="cart-toast" id="cart-toast">
+    <span class="cart-toast-text" role="status" aria-live="polite"></span>
+    <a href="{% url 'cart_detail' %}" class="cart-toast-link">View Cart</a>
+    <button type="button" class="cart-toast-close" aria-label="Close">&times;</button>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -516,6 +516,93 @@
           btn.textContent = label;
           btn.disabled = false;
         });
+      });
+    })();
+
+    // ── Add to Cart from a card ───────────────────────────────
+    // Adds without leaving the page, so the customer keeps their place: the button
+    // says it worked, the cart count goes up and a message offers the cart. Without
+    // JavaScript the button is an ordinary form that opens the cart. One listener
+    // for the whole page, so cards added by "Show more" work too.
+    (function () {
+      if (!window.fetch || !window.FormData) return;
+      var toast = document.getElementById('cart-toast');
+      if (!toast) return;
+      var text = toast.querySelector('.cart-toast-text');
+      var timer;
+
+      function hide() { toast.classList.remove('is-shown'); }
+      function say(message, level) {
+        text.textContent = message;
+        toast.setAttribute('data-level', level);
+        toast.classList.add('is-shown');
+        clearTimeout(timer);
+        timer = setTimeout(hide, 6000);
+      }
+      toast.querySelector('.cart-toast-close').addEventListener('click', hide);
+
+      function setCount(count) {
+        var link = document.querySelector('.cart-link');
+        if (!link) return;
+        var badge = link.querySelector('.cart-badge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'cart-badge';
+          link.appendChild(badge);
+        }
+        badge.textContent = count;
+        badge.classList.remove('cart-badge--pop');
+        link.classList.remove('cart-link--wiggle');
+        void badge.offsetWidth;          // restarts the little animation
+        badge.classList.add('cart-badge--pop');
+        link.classList.add('cart-link--wiggle');
+        try { sessionStorage.setItem('aroma-cart-count', String(count)); } catch (e) {}
+      }
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.classList || !form.classList.contains('card-add-form')) return;
+        e.preventDefault();
+        if (form.getAttribute('data-busy')) return;
+        form.setAttribute('data-busy', '1');
+        var button = form.querySelector('button');
+        var label = button.querySelector('span');
+        label.textContent = 'Adding…';
+        button.classList.add('is-loading');
+
+        function finish(word) {
+          button.classList.remove('is-loading');
+          label.textContent = word;
+          form.removeAttribute('data-busy');
+          if (word !== 'Add to Cart') {
+            button.classList.add('is-added');
+            setTimeout(function () {
+              if (form.getAttribute('data-busy')) return;
+              button.classList.remove('is-added');
+              label.textContent = 'Add to Cart';
+            }, 2200);
+          }
+        }
+
+        fetch(form.getAttribute('action'), {
+          method: 'POST', body: new FormData(form), credentials: 'same-origin',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+          .then(function (r) {
+            if (!r.ok) throw r.status;
+            return r.json();
+          })
+          .then(function (data) {
+            setCount(data.count);
+            say(data.message, data.level);
+            finish(data.level === 'success' ? 'Added ✓' : 'Add to Cart');
+          })
+          .catch(function (status) {
+            // Never resend by itself: it may have gone through, and would add twice.
+            say(status === 404 ? 'Sorry, this item is no longer available.'
+                               : 'That did not go through. Please refresh the page and try again.', 'error');
+            finish('Add to Cart');
+          });
       });
     })();
 

@@ -67,7 +67,8 @@
     <h2 class="related-title">You Might Also Like</h2>
     <div class="related-grid">
       {% for p in related %}
-      <a href="{% url 'product_detail' p.slug %}" class="product-card{% if not p.in_stock %} is-out{% endif %}" data-reveal>
+      <div class="product-card{% if not p.in_stock %} is-out{% endif %}" data-reveal>
+        <a href="{% url 'product_detail' p.slug %}" class="card-link">
         <div class="product-thumb">
           {% if p.image_url %}
             <img src="{{ p.image_url }}" alt="{{ p.name }}">
@@ -90,7 +91,9 @@
           <span class="product-meta">{{ p.get_concentration_display }} · {{ p.volume_ml }}ml</span>
           <span class="product-price">{% include 'shop/_price.html' with product=p %}</span>
         </div>
-      </a>
+        </a>
+        {% include 'shop/_card_action.html' with item=p %}
+      </div>
       {% endfor %}
     </div>
   </div>

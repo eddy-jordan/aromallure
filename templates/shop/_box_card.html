@@ -1,4 +1,5 @@
-<a href="{{ card.box.get_absolute_url }}" class="product-card product-card--box{% if not card.in_stock %} is-out{% endif %}" data-reveal>
+<div class="product-card product-card--box{% if not card.in_stock %} is-out{% endif %}" data-reveal>
+  <a href="{{ card.box.get_absolute_url }}" class="card-link">
   <div class="product-thumb">
     {% if card.box.image_url %}
       <img src="{{ card.box.image_url }}" alt="{{ card.box.name }}">
@@ -15,4 +16,12 @@
     <span class="product-meta">{% if card.options|length == 1 %}One price{% else %}{{ card.options|length }} prices to choose from{% endif %}</span>
     <span class="product-price">{{ card.price_label }}</span>
   </div>
-</a>
+  </a>
+  <div class="card-action">
+    {% if card.in_stock %}
+    <a href="{{ card.box.get_absolute_url }}" class="btn card-add-btn">Choose a Price</a>
+    {% else %}
+    <button type="button" class="btn btn-disabled card-add-btn" disabled>Sold Out</button>
+    {% endif %}
+  </div>
+</div>

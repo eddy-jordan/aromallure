@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from . import moolre, payments
 from .banner import banner_photos
 from .boxes import box_cards, box_summary
@@ -214,7 +214,12 @@ def add_box_to_cart(request, slug):
 
 
 def _add_to_cart(request, product):
+    """Add to the cart and say what happened. The buttons on the cards ask with
+    XMLHttpRequest and get the answer back, so the customer stays where they are;
+    everything else is sent on with the same words as a message."""
     cart = Cart(request)
+    in_page = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+    name = product.order_name
 
     try:
         quantity = int(request.POST.get('quantity', 1))
@@ -222,24 +227,30 @@ def _add_to_cart(request, product):
         quantity = 1
     quantity = max(1, quantity)
 
+    notes = []
     if not product.in_stock:
-        messages.error(request, f"Sorry, {product.name} is currently sold out.")
-        return redirect(product)
-
-    # Cap at available stock so the cart can never hold more than exists
-    current_qty_in_cart = cart.cart.get(str(product.id), {}).get('quantity', 0)
-    allowed_to_add = max(0, product.stock - current_qty_in_cart)
-    quantity_to_add = min(quantity, allowed_to_add)
-
-    if quantity_to_add == 0:
-        messages.warning(request, f"You already have all {product.stock} available units of {product.name} in your cart.")
+        notes.append(('error', f"Sorry, {name} is currently sold out."))
+        destination = product
     else:
-        cart.add(product, quantity_to_add)
-        messages.success(request, f"Added {quantity_to_add} x {product.name} to your cart.")
-        if quantity_to_add < quantity:
-            messages.warning(request, f"Only {product.stock} units of {product.name} are in stock — added the maximum available.")
+        # Cap at available stock so the cart can never hold more than exists
+        current_qty_in_cart = cart.cart.get(str(product.id), {}).get('quantity', 0)
+        allowed_to_add = max(0, product.stock - current_qty_in_cart)
+        quantity_to_add = min(quantity, allowed_to_add)
+        destination = 'cart_detail'
 
-    return redirect('cart_detail')
+        if quantity_to_add == 0:
+            notes.append(('warning', f"You already have all {product.stock} available units of {name} in your cart."))
+        else:
+            cart.add(product, quantity_to_add)
+            notes.append(('success', f"Added {quantity_to_add} x {name} to your cart."))
+            if quantity_to_add < quantity:
+                notes.append(('warning', f"Only {product.stock} units of {name} are in stock — added the maximum available."))
+
+    if in_page:
+        return JsonResponse({'level': notes[0][0], 'message': ' '.join(text for _, text in notes), 'count': len(cart)})
+    for level, text in notes:
+        getattr(messages, level)(request, text)
+    return redirect(destination)
 
 
 def cart_detail(request):

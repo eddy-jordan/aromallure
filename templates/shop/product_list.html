@@ -138,7 +138,8 @@
   <div class="product-grid">
     {% for card in boxes %}{% include 'shop/_box_card.html' %}{% endfor %}
     {% for product in products %}
-    <a href="{% url 'product_detail' product.slug %}" class="product-card{% if not product.in_stock %} is-out{% endif %}" data-reveal>
+    <div class="product-card{% if not product.in_stock %} is-out{% endif %}" data-reveal>
+      <a href="{% url 'product_detail' product.slug %}" class="card-link">
       <div class="product-thumb">
         {% if product.image_url %}
           <img src="{{ product.image_url }}" alt="{{ product.name }}">
@@ -172,7 +173,9 @@
         <span class="product-meta">{{ product.get_concentration_display }} &middot; {{ product.volume_ml }}ml</span>
         <span class="product-price">{% include 'shop/_price.html' with product=product %}</span>
       </div>
-    </a>
+      </a>
+      {% include 'shop/_card_action.html' with item=product %}
+    </div>
     {% empty %}
     {% if boxes %}{% elif filtering %}
     <p class="empty-state">No fragrances match these filters. <a href="{{ clear_url }}" class="filter-clear">Clear filters</a></p>
@@ -321,7 +324,8 @@
           shown = key(link.href);
           history.replaceState(history.state, '', link.href);
           if (window.AromaReveal) window.AromaReveal.observe(grid);
-          if (added[0]) added[0].focus({ preventScroll: true }); // keyboard users continue from the first new perfume
+          var first = added[0] && added[0].querySelector('.card-link');
+          if (first) first.focus({ preventScroll: true }); // keyboard users continue from the first new perfume
         })
         .catch(function () { window.location.href = link.href; });
     }
