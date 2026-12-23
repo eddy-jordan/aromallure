@@ -1,10 +1,10 @@
-<div class="product-card product-card--diffuser{% if not diffuser.in_stock %} is-out{% endif %}" data-reveal>
+{% load photos %}<div class="product-card product-card--diffuser{% if not diffuser.in_stock %} is-out{% endif %}" data-reveal>
   <a href="{{ diffuser.get_absolute_url }}" class="card-link">
   <div class="product-thumb">
     {% if diffuser.image_url %}
-      <img src="{{ diffuser.image_url }}" alt="{{ diffuser.name }}">
+      <img src="{{ diffuser.image_url|card_photo }}" alt="{{ diffuser.name }}" loading="lazy" decoding="async">
     {% elif diffuser.image %}
-      <img src="{{ diffuser.image.url }}" alt="{{ diffuser.name }}">
+      <img src="{{ diffuser.image.url|card_photo }}" alt="{{ diffuser.name }}" loading="lazy" decoding="async">
     {% else %}
       <div class="bottle-placeholder">
         <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11h8a1 1 0 011 1v7a2 2 0 01-2 2H9a2 2 0 01-2-2v-7a1 1 0 011-1zM10 11V8h4v3M12 8L8 2M12 8V2M12 8l4-6"/></svg>

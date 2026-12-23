@@ -1,8 +1,8 @@
-<div class="product-card product-card--box{% if not card.in_stock %} is-out{% endif %}" data-reveal>
+{% load photos %}<div class="product-card product-card--box{% if not card.in_stock %} is-out{% endif %}" data-reveal>
   <a href="{{ card.box.get_absolute_url }}" class="card-link">
   <div class="product-thumb">
     {% if card.box.image_url %}
-      <img src="{{ card.box.image_url }}" alt="{{ card.box.name }}">
+      <img src="{{ card.box.image_url|card_photo }}" alt="{{ card.box.name }}" loading="lazy" decoding="async">
     {% else %}
       <div class="bottle-placeholder">
         <svg viewBox="0 0 24 24" class="box-icon" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>

@@ -687,7 +687,12 @@
       var cards = document.querySelectorAll(CARD), seen = [];
       for (var i = 0; i < cards.length; i++) {
         var box = cards[i].getBoundingClientRect();
-        if (box.bottom < -40 || box.top > vh + 40) { continue; }
+        if (box.bottom < -40 || box.top > vh + 40) {
+          // Each tilted card takes graphics memory, so one that has left the screen
+          // lets go of it; otherwise a long list fills an iPhone and crashes it.
+          if (cards[i].hasAttribute('data-tilt')) reset(cards[i]);
+          continue;
+        }
         seen.push([cards[i], box]);
       }
       seen.forEach(function (item) {

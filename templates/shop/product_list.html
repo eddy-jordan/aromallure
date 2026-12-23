@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load photos %}
 {% block title %}{% if current_brand %}{{ current_brand.name }} — {{ store_name }}{% else %}{{ store_name }} — The Collection{% endif %}{% endblock %}
 {% block content %}
 
@@ -142,9 +143,9 @@
       <a href="{% url 'product_detail' product.slug %}" class="card-link">
       <div class="product-thumb">
         {% if product.image_url %}
-          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+          <img src="{{ product.image_url|card_photo }}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% elif product.image %}
-          <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          <img src="{{ product.image.url|card_photo }}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% else %}
           <div class="bottle-placeholder" data-initial="{{ product.name|first }}">
             <svg viewBox="0 0 60 100" class="bottle-icon" aria-hidden="true">

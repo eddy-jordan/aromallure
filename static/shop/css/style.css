@@ -3087,8 +3087,8 @@ html[data-season="newyear"] .hero.hero--photo .bf-unit i { color: #E4DCC8; }
   .product-card[data-tilt] {
     transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) translateY(var(--lift, 0px));
     transition: transform 0.14s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
-    will-change: transform;
   }
+  .product-card[data-tilt="pointer"] { will-change: transform; }
   .product-card[data-tilt]::after { opacity: 1; }
   .product-card[data-tilt] .product-thumb img,
   .product-card[data-tilt] .product-thumb .bottle-icon {
