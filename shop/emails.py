@@ -58,13 +58,18 @@ _ALERTS = {
                'Money arrived for this order, but it could not be marked Paid '
                'automatically (the amount or the order status did not match). '
                'Please check it in the admin and in the Moolre wallet.'),
+    'bank': ('Bank payment on WhatsApp',
+             'This customer chose to pay from a bank and was sent to WhatsApp. Look out for '
+             'their message; if none arrives, contact them on the number below. Mark the order '
+             'Paid only once you have seen the money.'),
 }
 
 
 def send_owner_alert(order, kind):
     """Email the shop owner(s) about an order, so nobody has to keep the admin
-    open. kind is 'placed' (a new order), 'paid' (paid online) or 'review' (a
-    payment that needs a human look).
+    open. kind is 'placed' (a new order), 'paid' (paid online), 'review' (a
+    payment that needs a human look) or 'bank' (gone to WhatsApp to pay from a
+    bank).
 
     This must never get in the way of the customer: it does nothing when no
     addresses are set, and any failure is logged and swallowed."""
@@ -78,10 +83,12 @@ def send_owner_alert(order, kind):
         lines = [f'{item.quantity} x {item.product_name}  (GH₵{item.subtotal})'
                  for item in order.items.all()]
         method = order.get_payment_method_display()
-        if kind == 'placed' and order.payment_method == 'MOMO':
-            message += (' If they pay by manual Mobile Money, check the MoMo app before '
-                        'marking it Paid. If they pay online, you will get a separate '
-                        '"Paid" email once it goes through.')
+        if kind == 'placed':
+            method = 'Chosen at the next step'
+            message += (' If they pay by Mobile Money online, you will get a separate "Paid" '
+                        'email once it goes through. If they pay from a bank they will message '
+                        'you on WhatsApp: check the money arrived before marking it Paid. The same '
+                        'for Mobile Money sent directly (check the MoMo app).')
 
         admin_path = ''
         try:
@@ -104,6 +111,7 @@ def send_owner_alert(order, kind):
             'CUSTOMER',
             order.full_name,
             order.phone_number,
+            *([f'Chat on WhatsApp: {order.whatsapp_link}'] if kind == 'bank' and order.whatsapp_link else []),
             order.shipping_address,
             *([order.contact_email] if order.contact_email else []),
             *([] if order.user_id else ['(Bought as a guest, without an account.)']),

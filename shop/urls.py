@@ -25,6 +25,8 @@ urlpatterns = [
     path('payments/moolre/return/<int:order_id>/', views.moolre_return, name='moolre_return'),
     path('payments/moolre/return/<int:order_id>/<str:key>/', views.moolre_return, name='guest_moolre_return'),
     path('payments/moolre/callback/', views.moolre_callback, name='moolre_callback'),
+    path('payments/bank/<int:order_id>/', views.choose_bank, name='choose_bank'),
+    path('maintenance-preview/', views.maintenance_preview, name='maintenance_preview'),
     path('payment/webhook/', views.paystack_webhook, name='paystack_webhook'),
 
     path('orders/', views.order_history, name='order_history'),

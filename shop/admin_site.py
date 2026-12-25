@@ -12,7 +12,7 @@ class AromallureAdminSite(AdminSite):
     index_title  = 'Dashboard'
 
     def index(self, request, extra_context=None):
-        from shop.models import Order, Product
+        from shop.models import Maintenance, Order, Product
         from django.contrib.auth.models import User
         from django.db.models import Sum
 
@@ -21,6 +21,9 @@ class AromallureAdminSite(AdminSite):
 
         extra_context = extra_context or {}
         extra_context.update({
+            'bank_orders':     Order.objects.filter(status='PENDING', payment_method='BANK')
+                                    .order_by('-updated_at')[:20],
+            'maintenance_on':  Maintenance.objects.filter(pk=1, is_on=True).exists(),
             'total_orders':    Order.objects.count(),
             'orders_today':    Order.objects.filter(created_at__date=today).count(),
             'pending_orders':  Order.objects.filter(status='PENDING').count(),

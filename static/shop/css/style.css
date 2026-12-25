@@ -3289,3 +3289,38 @@ a.card-add-btn:hover { text-decoration: none; }
   .pay-again .btn, .unpaid-order .btn { display: block; width: 100%; box-sizing: border-box; }
   .unpaid-order p { flex-basis: 100%; }
 }
+
+/* ── Choosing how to pay ────────────────────────────────── */
+.pay-heading { margin: 0 0 1.1rem; font-size: 1.25rem; }
+.pay-option { border: 1px solid var(--gold-soft); border-radius: 12px; padding: 1.1rem; }
+.pay-option h3 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.4rem; font-size: 1.05rem; }
+.pay-option > p { margin: 0 0 0.9rem; font-size: 0.9rem; color: var(--muted); }
+.pay-option > .pay-note { margin: 0.6rem 0 0; font-size: 0.82rem; }
+.pay-number {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--gold); color: #17140c; font-size: 0.9rem; font-weight: 700;
+}
+.pay-option form { margin: 0; }
+.pay-option .whatsapp-confirm-btn { box-sizing: border-box; width: 100%; margin: 0; }
+.pay-or { margin: 0.7rem 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
+.pay-next { margin: 0.7rem 0 0; font-size: 0.84rem; color: var(--muted); }
+/* On a phone the choices come first, above the list of items. */
+@media (max-width: 720px) {
+  .payment-grid { margin-top: 1rem; }
+  /* The two choices are the cards: no box around them, so both fit on one screen. */
+  .payment-grid .payment-panel { order: -1; padding: 0; background: none; border: none; box-shadow: none; }
+  .payment-container h1 { font-size: 1.6rem; }
+  .pay-heading { margin-bottom: 0.7rem; font-size: 1.1rem; }
+  .pay-option { padding: 0.9rem; }
+  .pay-option > p { margin-bottom: 0.7rem; font-size: 0.84rem; }
+  .pay-option > .pay-note { margin-top: 0.5rem; }
+  .pay-option .pay-btn { padding: 0.8rem 0.5rem; font-size: 0.88rem; }
+  .pay-option .manual-backup { margin-top: 0.7rem; padding-top: 0.6rem; font-size: 0.82rem; }
+  .pay-or { margin: 0.4rem 0; }
+}
+.maintenance-note {
+  margin: 0; padding: 0.6rem 1rem; text-align: center; font-size: 0.85rem;
+  background: #8e2f28; color: #fff;
+}
+.maintenance-note a { color: #fff; text-decoration: underline; }

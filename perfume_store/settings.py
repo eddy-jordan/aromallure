@@ -76,6 +76,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'shop.middleware.PaymentReminderMiddleware',
+    # Last, so that reminders are still checked while the shop is closed.
+    'shop.middleware.MaintenanceMiddleware',
 ]
 
 ROOT_URLCONF = 'perfume_store.urls'

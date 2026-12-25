@@ -1,3 +1,4 @@
+import re
 from django.core.exceptions import ValidationError
 from django.utils.crypto import salted_hmac
 from django.db import models
@@ -429,6 +430,7 @@ class Order(models.Model):
 
     PAYMENT_METHOD_CHOICES = [
         ('MOMO', 'Mobile Money'),
+        ('BANK', 'Bank (WhatsApp)'),
         ('CASH', 'Cash on Delivery'),
     ]
 
@@ -457,6 +459,19 @@ class Order(models.Model):
     def __str__(self):
         who = self.user.username if self.user else f'{self.full_name}, guest'
         return f"Order #{self.pk} — {who} ({self.status})"
+
+    @property
+    def whatsapp_link(self):
+        """A WhatsApp chat with the customer, from a number typed the local way
+        (024...) or with the country code. Empty if it doesn't look like a number."""
+        digits = re.sub(r'\D', '', self.phone_number)
+        if digits.startswith('00'):
+            digits = digits[2:]
+        elif digits.startswith('0'):
+            digits = '233' + digits[1:]     # Ghana
+        elif len(digits) == 9:
+            digits = '233' + digits
+        return f'https://wa.me/{digits}' if 11 <= len(digits) <= 15 else ''
 
     @property
     def can_pay(self):
@@ -568,3 +583,27 @@ class ReminderSent(models.Model):
 
     def __str__(self):
         return f'{self.subscription} {self.due_date} ({self.days_before} days before)'
+
+
+class Maintenance(models.Model):
+    """The "We'll be back soon" page. There is only ever one of these; the owner
+    switches it on and off in the admin (see MaintenanceMiddleware)."""
+    is_on = models.BooleanField(
+        'Show the maintenance page', default=False,
+        help_text='Tick and save to close the shop to visitors. Untick and save to open it again. '
+                  'While you are logged in here, you can still browse the shop.')
+    message = models.TextField(
+        default='We are currently performing scheduled maintenance. Please check back soon.',
+        help_text='What visitors read under "We\'ll Be Back Soon".')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Maintenance page'
+        verbose_name_plural = 'Maintenance page'
+
+    def __str__(self):
+        return 'Maintenance page: ' + ('ON' if self.is_on else 'off')
+
+    @classmethod
+    def current(cls):
+        return cls.objects.filter(pk=1).first()

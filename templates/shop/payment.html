@@ -24,14 +24,13 @@
     </div>
 
     <div class="payment-panel">
+      <h2 class="pay-heading">How would you like to pay?</h2>
 
-      {% if moolre_enabled %}
-        {# Online payment through Moolre, with manual MoMo kept underneath as a backup #}
-        <h3 class="label-small">Pay with Mobile Money</h3>
-        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.2rem;">
-          You'll go to our payment partner's secure page, where you approve the payment on your phone.
-          Your order is confirmed automatically as soon as it goes through.
-        </p>
+      <section class="pay-option">
+        <h3><span class="pay-number">1</span> Mobile Money</h3>
+        {% if moolre_enabled %}
+        {# Online through Moolre, which takes Mobile Money only. Sending it by hand is kept as a backup. #}
+        <p>From your MoMo wallet. You approve it on your phone and the order is confirmed automatically.</p>
         <form method="post" action="{% url 'moolre_start' order.id %}" data-pay-form>
           {% csrf_token %}
           <button type="submit" class="btn pay-btn">Pay GH₵{{ order.total_price }} securely</button>
@@ -50,19 +49,12 @@
             window.addEventListener('pageshow', function () { btn.disabled = false; btn.textContent = label; });
           })();
         </script>
-
         <details class="manual-backup">
-          <summary>Prefer to pay manually?</summary>
+          <summary>Page not opening? Send the MoMo yourself</summary>
           {% include 'shop/_manual_momo.html' %}
         </details>
-
-      {% elif paystack_public_key %}
-        {# Live Paystack MoMo popup #}
-        <h3 class="label-small">Pay with Mobile Money</h3>
-        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.5rem;">
-          You'll be prompted on your phone to approve the payment.
-          Supports MTN MoMo, Telecel Cash, and AirtelTigo Money.
-        </p>
+        {% elif paystack_public_key %}
+        <p>You'll be prompted on your phone to approve the payment.</p>
         <button type="button" class="btn pay-btn" id="paystack-btn">
           Pay GH₵{{ order.total_price }} with Mobile Money
         </button>
@@ -88,12 +80,33 @@
             handler.openIframe();
           });
         </script>
-
-      {% else %}
-        {# Manual MoMo payment instructions #}
-        <h3 class="label-small">Pay with Mobile Money</h3>
+        {% else %}
         {% include 'shop/_manual_momo.html' %}
-      {% endif %}
+        {% endif %}
+      </section>
+
+      <p class="pay-or" aria-hidden="true">or</p>
+
+      <section class="pay-option">
+        <h3><span class="pay-number">2</span> Bank account</h3>
+        <p>Paying from a bank? We'll complete your payment with you on WhatsApp.</p>
+        <a class="btn whatsapp-confirm-btn" data-bank-pay="{% url 'choose_bank' order.id %}"
+           href="https://wa.me/233505519010?text={{ bank_message|urlencode }}" target="_blank" rel="noopener noreferrer">
+          Pay by bank on WhatsApp
+        </a>
+        <p class="pay-note">WhatsApp opens with your order already typed. Just press send.</p>
+        <form hidden data-bank-token>{% csrf_token %}</form>
+        <script>
+          // Note that this order is being paid from a bank; the link itself opens WhatsApp.
+          (function () {
+            var link = document.querySelector('[data-bank-pay]');
+            var token = document.querySelector('[data-bank-token]');
+            link.addEventListener('click', function () {
+              if (navigator.sendBeacon) navigator.sendBeacon(link.getAttribute('data-bank-pay'), new FormData(token));
+            });
+          })();
+        </script>
+      </section>
 
       <a href="{% url 'cart_detail' %}" class="back-link" style="display:block; margin-top:0.8rem;">&larr; Back to cart</a>
     </div>

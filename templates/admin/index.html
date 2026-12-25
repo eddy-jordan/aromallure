@@ -3,6 +3,9 @@
 
 {% block content %}
 <style>
+  .maintenance-state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem;
+    border: 1px solid #333; border-radius: 6px; padding: 0.8rem 1.2rem; margin-bottom: 1.4rem; }
+  .maintenance-state.is-on { border-color: #C0524A; background: rgba(192,82,74,0.18); }
   .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 2rem; }
   .dash-card { background: #1f1f1f; border: 1px solid #333; border-radius: 6px; padding: 1.2rem 1.4rem; }
   .dash-card .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #999; margin-bottom: 0.4rem; }
@@ -36,7 +39,35 @@
   }
 </style>
 
+<div class="maintenance-state{% if maintenance_on %} is-on{% endif %}">
+  <span>{% if maintenance_on %}<strong>The shop is closed:</strong> visitors see the maintenance page.{% else %}The shop is open.{% endif %}</span>
+  <a href="/admin/shop/maintenance/">{% if maintenance_on %}Open the shop again{% else %}Maintenance page{% endif %} &rarr;</a>
+</div>
+
 <h1>Aromallure Dashboard</h1>
+
+{% if bank_orders %}
+<div class="dash-section">
+  <h2>Waiting on WhatsApp: bank payments</h2>
+  <div style="overflow-x:auto;">
+  <table class="dash-table">
+    <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Total</th><th>Went to WhatsApp</th></tr></thead>
+    <tbody>
+      {% for order in bank_orders %}
+      <tr>
+        <td><a href="/admin/shop/order/{{ order.id }}/change/">#{{ order.id }}</a></td>
+        <td>{{ order.full_name }}</td>
+        <td>{% if order.whatsapp_link %}<a href="{{ order.whatsapp_link }}" target="_blank" rel="noopener">{{ order.phone_number }}</a>{% else %}{{ order.phone_number }}{% endif %}</td>
+        <td>GH₵{{ order.total_price }}</td>
+        <td>{{ order.updated_at|date:"M d, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p style="color:#777; font-size:0.8rem; margin-top:0.6rem;">Tap a phone number to message them. Once you have seen the money, open the order and use "Mark as Paid".</p>
+</div>
+{% endif %}
 
 <!-- ── Stat cards ── -->
 <div class="dash-grid">

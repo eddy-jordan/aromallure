@@ -54,6 +54,7 @@
   </script>
 </head>
 <body>
+  {% if request.maintenance_on %}<p class="maintenance-note">The shop is closed to visitors. You see it because you are logged in as staff. <a href="/admin/shop/maintenance/">Open it again</a></p>{% endif %}
 
   {# Decorative page background: gold glow and a polished-mirror sheen, behind everything. #}
   <div class="lux-bg" aria-hidden="true">

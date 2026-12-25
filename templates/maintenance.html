@@ -1,0 +1,141 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>We'll Be Back Soon — Aromallure</title>
+  <link rel="icon" href="{% static 'shop/img/favicon-32.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --ivory: #f7f1e5; --ink: #1d1a14; --soft: #6a6253; --gold: #b38a1f; --gold-light: #e2bd55; --green: #12352a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem 1.25rem 2rem; color: var(--ink);
+      background: radial-gradient(circle at 80% 10%, #fffaf0, var(--ivory) 60%, #efe6d2);
+      font-family: Jost, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { width: 100%; max-width: 58rem; display: grid; gap: 1.6rem; justify-items: center; text-align: center; }
+
+    /* The arched window with the bottle in it */
+    .window {
+      position: relative; width: min(64vw, 15rem); aspect-ratio: 4 / 5;
+      border-radius: 999px 999px 1.4rem 1.4rem; overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #24594a, var(--green) 55%, #0a211a);
+      box-shadow: 0 1.6rem 3rem -1.2rem rgba(18,53,42,0.55);
+    }
+    .window::after {
+      content: ''; position: absolute; inset: 0.6rem; border: 1px solid rgba(226,189,85,0.45);
+      border-radius: 999px 999px 0.9rem 0.9rem; pointer-events: none;
+    }
+    .window svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mist circle { fill: #fff3cf; opacity: 0; transform-box: view-box; animation: spray 3.6s ease-out infinite; }
+    @keyframes spray {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+      12% { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.9); }
+    }
+    .bottle { animation: float 6s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-5px); } }
+
+    .brand { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-bottom: 1.4rem; }
+    .brand img { width: 3.4rem; height: auto; }
+    .brand span { font-family: "Playfair Display", Georgia, serif; font-weight: 600; letter-spacing: 0.14em; color: var(--gold); }
+    .eyebrow { font-family: "Playfair Display", Georgia, serif; font-style: italic; color: var(--gold); font-size: 1.05rem; }
+    h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.1rem, 6vw, 3.1rem); line-height: 1.12; margin: 0.3rem 0 0.9rem; text-wrap: balance; }
+    .message { max-width: 26rem; margin: 0 auto; color: var(--soft); line-height: 1.65; white-space: pre-line; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin: 1.6rem 0 0.9rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.4rem;
+      border-radius: 3rem; border: 1px solid var(--green); color: var(--green); text-decoration: none; font-weight: 500;
+    }
+    .button--main { background: var(--green); color: #fbf4e2; }
+    .email { display: inline-block; padding: 0.4rem 0; color: var(--soft); font-size: 0.95rem; overflow-wrap: anywhere; }
+    .social { display: flex; justify-content: center; gap: 0.8rem; margin-top: 1.1rem; }
+    .social a {
+      width: 2.75rem; height: 2.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: var(--gold); border: 1px solid rgba(179,138,31,0.4);
+    }
+    .social svg { width: 1.2rem; height: 1.2rem; }
+    a:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+
+    @media (min-width: 46rem) {
+      main { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); justify-items: start; text-align: left; align-items: center; }
+      .window { width: 100%; }
+      .brand, .actions, .social { justify-content: flex-start; }
+      .message { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bottle { animation: none; }
+      .mist circle { animation: none; opacity: 0.45; transform: translate(calc(var(--x) * 0.6), calc(var(--y) * 0.6)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="window" aria-hidden="true">
+      <svg viewBox="0 0 300 375" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="juice" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0cf6c"/><stop offset="1" stop-color="#a57a14"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="150" cy="338" rx="82" ry="9" fill="#000" opacity="0.28"/>
+        <g class="bottle">
+          <rect x="80" y="176" width="140" height="158" rx="28" fill="#ffffff" fill-opacity="0.07" stroke="#e2bd55" stroke-width="2"/>
+          <path d="M88 222 Q118 212 150 222 T212 222 V304 Q212 326 190 326 H110 Q88 326 88 304 Z" fill="url(#juice)" opacity="0.92"/>
+          <rect x="100" y="250" width="100" height="42" rx="4" fill="#f7f1e5"/>
+          <text x="150" y="275" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" letter-spacing="1" fill="#12352a">AROMALLURE</text>
+          <path d="M94 196 V300" stroke="#fff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <rect x="126" y="156" width="48" height="20" rx="3" fill="#e2bd55"/>
+          <rect x="140" y="132" width="20" height="24" fill="#b38a1f"/>
+          <rect x="128" y="112" width="44" height="22" rx="6" fill="#e2bd55"/>
+          <circle cx="171" cy="123" r="3" fill="#12352a"/>
+        </g>
+        <g class="mist">
+          <circle cx="176" cy="122" r="3"   style="--x:92px; --y:-30px; animation-delay:0s"/>
+          <circle cx="176" cy="122" r="2"   style="--x:78px; --y:-62px; animation-delay:.3s"/>
+          <circle cx="176" cy="122" r="4"   style="--x:100px; --y:4px;  animation-delay:.6s"/>
+          <circle cx="176" cy="122" r="2.5" style="--x:56px; --y:-84px; animation-delay:.9s"/>
+          <circle cx="176" cy="122" r="3.5" style="--x:88px; --y:30px;  animation-delay:1.2s"/>
+          <circle cx="176" cy="122" r="2"   style="--x:104px; --y:-48px; animation-delay:1.5s"/>
+          <circle cx="176" cy="122" r="3"   style="--x:70px; --y:-18px; animation-delay:1.8s"/>
+          <circle cx="176" cy="122" r="2.5" style="--x:96px; --y:-74px; animation-delay:2.1s"/>
+          <circle cx="176" cy="122" r="4"   style="--x:66px; --y:-46px; animation-delay:2.4s"/>
+          <circle cx="176" cy="122" r="2"   style="--x:84px; --y:14px;  animation-delay:2.7s"/>
+          <circle cx="176" cy="122" r="3"   style="--x:46px; --y:-60px; animation-delay:3s"/>
+          <circle cx="176" cy="122" r="2"   style="--x:110px; --y:-14px; animation-delay:3.3s"/>
+        </g>
+      </svg>
+    </div>
+
+    <div>
+      <div class="brand">
+        <img src="{% static 'shop/img/logo-icon-light.png' %}" alt="" width="226" height="150">
+        <span>AROMALLURE</span>
+      </div>
+      <p class="eyebrow">Your vibe, your scent&hellip;</p>
+      <h1>We'll Be Back Soon</h1>
+      <p class="message">{{ message }}</p>
+      <div class="actions">
+        <a class="button button--main" href="https://wa.me/233505519010">Chat on WhatsApp</a>
+        <a class="button" href="tel:+233505519010">+233 50 551 9010</a>
+      </div>
+      <a class="email" href="mailto:aromallureperfumes@gmail.com">aromallureperfumes@gmail.com</a>
+      <nav class="social" aria-label="Aromallure on social media">
+        <a href="https://www.instagram.com/aromalluregh" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@aromalluregh" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.79 1.52V6.76a4.86 4.86 0 01-1.02-.07z"/></svg>
+        </a>
+        <a href="https://snapchat.com/t/oDIG1bNr" target="_blank" rel="noopener noreferrer" aria-label="Snapchat">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.166 2c-2.418 0-5.187 1.63-5.187 5.987 0 .52-.006 1.475-.082 2.088-.03.22-.11.34-.24.34-.13 0-.35-.1-.65-.1-.31 0-.63.13-.63.57 0 .32.21.55.44.65.3.13.93.35.93.8 0 .58-2.16 3.22-2.16 3.92 0 .45.37.59.75.69.39.1 1.42.36 1.7.93.08.17.03.41-.07.66-.22.55-.27.83.05 1.01.33.18.89.15 1.44.04.38-.07.73-.1 1.05-.1.45 0 .83.12 1.25.41.52.35 1.06.51 1.57.51.51 0 1.05-.16 1.57-.51.42-.29.8-.41 1.25-.41.32 0 .67.03 1.05.1.55.11 1.11.14 1.44-.04.32-.18.27-.46.05-1.01-.1-.25-.15-.49-.07-.66.28-.57 1.31-.83 1.7-.93.38-.1.75-.24.75-.69 0-.7-2.16-3.34-2.16-3.92 0-.45.63-.67.93-.8.23-.1.44-.33.44-.65 0-.44-.32-.57-.63-.57-.3 0-.52.1-.65.1-.13 0-.21-.12-.24-.34-.076-.613-.082-1.568-.082-2.088C17.353 3.63 14.584 2 12.166 2z"/></svg>
+        </a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

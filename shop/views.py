@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
@@ -22,6 +23,7 @@ from .brands import brand_groups, category_chips
 from .catalog import CATALOG_PARAMS, catalog_context
 from .sharing import box_share, brand_share, combo_share, diffuser_share, product_share
 from .forms import SignUpForm, CheckoutForm
+from .maintenance import maintenance_response
 from .models import MysteryBox, Product, Order, OrderItem, PaymentAttempt
 from .cart import Cart
 from .emails import send_order_confirmation_email, send_owner_alert
@@ -439,8 +441,12 @@ def payment_initiate(request, order_id):
     amount_pesewas = int(order.total_price * 100)
 
     from django.conf import settings as django_settings
+    # Already typed into WhatsApp for someone paying from a bank account.
+    bank_message = (f"Hi Aromallure, I'd like to pay for Order #{order.id} "
+                    f"(GH₵{order.total_price}) by bank transfer. My name is {order.full_name}.")
     context = {
         'order': order,
+        'bank_message': bank_message,
         'paystack_public_key': paystack_public_key,
         'amount_pesewas': amount_pesewas,
         # Paystack insists on an address; a guest may not have given one.
@@ -515,6 +521,31 @@ def paystack_webhook(request):
     return HttpResponse(status=200)
 
 
+def _set_payment_method(order, method):
+    if order.payment_method != method:
+        order.payment_method = method
+        order.save(update_fields=['payment_method', 'updated_at'])
+
+
+@require_POST
+def choose_bank(request, order_id):
+    """Notes that the customer is paying from a bank, so the owner can tell which
+    orders to expect on WhatsApp. It changes nothing about the money: the order
+    stays Pending until the owner marks it Paid."""
+    order = _order_for(request, order_id)
+    if order is None or order.status != 'PENDING':
+        return HttpResponse(status=403)
+    if order.payment_method != 'BANK':
+        _set_payment_method(order, 'BANK')
+        send_owner_alert(order, 'bank')     # once, however often the button is tapped
+    return HttpResponse(status=204)
+
+
+@staff_member_required
+def maintenance_preview(request):
+    return maintenance_response(status=200)
+
+
 @require_POST
 def moolre_start(request, order_id):
     """Sends the customer to Moolre's secure checkout page for this order. The
@@ -531,6 +562,7 @@ def moolre_start(request, order_id):
         messages.error(request, "Online payment isn't available right now. "
                                 "Please pay manually using the instructions below.")
         return redirect('payment_initiate', order_id=order.id)
+    _set_payment_method(order, 'MOMO')
     try:
         url = payments.checkout_url_for(request, order)
     except moolre.MoolreError:

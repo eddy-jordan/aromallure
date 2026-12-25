@@ -10,18 +10,19 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from .models import BannerImage, Combo, Diffuser, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, Subscription, money_label
+from .models import BannerImage, Combo, Diffuser, Maintenance, MysteryBox, Order, OrderItem, PaymentAttempt, Product, Sale, Season, Subscription, money_label
 from .admin_site import aromallure_admin
 from .banner import sized_url
 from .brands import brand_suggestions
 
 
 def mark_as_paid(modeladmin, request, queryset):
-    """One-click action to confirm manual MoMo payments."""
+    """One-click action to confirm money received by hand (MoMo or bank)."""
     updated = 0
     for order in queryset.filter(status='PENDING'):
         order.status = 'PAID'
-        order.payment_reference = f'MOMO-MANUAL-{order.id}-{timezone.now().strftime("%Y%m%d%H%M")}'
+        kind = 'BANK' if order.payment_method == 'BANK' else 'MOMO'
+        order.payment_reference = f'{kind}-MANUAL-{order.id}-{timezone.now().strftime("%Y%m%d%H%M")}'
         order.save(update_fields=['status', 'payment_reference'])
         try:
             from .emails import send_order_confirmation_email
@@ -34,7 +35,7 @@ def mark_as_paid(modeladmin, request, queryset):
         f'{updated} order(s) marked as Paid and confirmation email sent to customer(s).'
     )
 
-mark_as_paid.short_description = '✓ Mark selected orders as Paid (manual MoMo confirmed)'
+mark_as_paid.short_description = '✓ Mark selected orders as Paid (MoMo or bank money received)'
 
 
 class BrandSuggestInput(forms.TextInput):
@@ -346,6 +347,28 @@ class OrderAdmin(admin.ModelAdmin):
         return obj.user or 'Guest'
 
 
+class MaintenanceAdmin(admin.ModelAdmin):
+    """One switch, so clicking "Maintenance page" opens it straight away."""
+    fields          = ['is_on', 'message', 'preview']
+    readonly_fields = ['preview']
+
+    @admin.display(description='Preview')
+    def preview(self, obj):
+        return format_html('<a href="{}" target="_blank">See what visitors will see &#8599;</a>',
+                           reverse('maintenance_preview'))
+
+    def changelist_view(self, request, extra_context=None):
+        page, _ = Maintenance.objects.get_or_create(pk=1)
+        return redirect(reverse(f'{self.admin_site.name}:shop_maintenance_change', args=[page.pk]))
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+aromallure_admin.register(Maintenance, MaintenanceAdmin)
 aromallure_admin.register(Sale, SaleAdmin)
 aromallure_admin.register(Season, SeasonAdmin)
 aromallure_admin.register(BannerImage, BannerImageAdmin)
