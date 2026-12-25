@@ -63,6 +63,21 @@ def checkout_url_for(request, order):
     return url
 
 
+def check_unconfirmed(order):
+    """Ask Moolre about payments that were started but never confirmed, so money
+    that arrived without us hearing of it is recorded before the customer is
+    offered the chance to pay again."""
+    if order.status != 'PENDING' or not moolre.is_configured():
+        return
+    for attempt in order.payment_attempts.filter(status='STARTED')[:3]:
+        try:
+            if confirm_attempt(attempt) == 'paid':
+                break
+        except moolre.MoolreError:
+            break   # can't be reached: don't keep the customer waiting on the rest
+    order.refresh_from_db()
+
+
 def confirm_attempt(attempt):
     """Ask Moolre about one payment attempt and update our records.
 

@@ -3269,3 +3269,23 @@ a.card-add-btn:hover { text-decoration: none; }
 /* Every button has a little space above it, which left Update and Remove sitting
    lower than the quantity box beside them. */
 .cart-row .btn-small { margin-top: 0; }
+
+/* ── Getting back to pay ────────────────────────────────── */
+.pay-again { margin: 0 0 1.4rem; }
+.pay-again .btn { display: inline-block; margin: 0; text-align: center; }
+.pay-again p { margin: 0.6rem 0 0; font-size: 0.84rem; color: var(--muted); }
+.unpaid-order {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.4rem;
+  margin: 0 0 1.4rem; padding: 1rem 1.2rem;
+  border: 1px solid var(--gold); border-radius: 10px;
+}
+.unpaid-order p { margin: 0; flex: 1 1 16rem; color: var(--cream); }
+.unpaid-order p span { display: block; margin-top: 0.2rem; font-size: 0.84rem; color: var(--muted); }
+.unpaid-order .btn { display: inline-block; margin: 0; text-align: center; }
+.order-view { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.order-view .btn-small { margin: 0; white-space: nowrap; }
+.order-view .btn-pay { border-color: var(--gold); color: var(--gold); }
+@media (max-width: 720px) {
+  .pay-again .btn, .unpaid-order .btn { display: block; width: 100%; box-sizing: border-box; }
+  .unpaid-order p { flex-basis: 100%; }
+}

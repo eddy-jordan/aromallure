@@ -9,6 +9,10 @@
       <span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span>.
       {% if order.status == 'PAID' %}
         <span style="color:var(--success);">✓ Payment confirmed.</span>
+      {% elif order.status == 'PENDING' and not order.can_pay %}
+        <span style="color:var(--muted); font-size:0.85rem;">
+          We've received a payment for this order and are checking it. Please don't pay again.
+        </span>
       {% elif order.status == 'PENDING' %}
         <span style="color:var(--muted); font-size:0.85rem;">
           Please complete your Mobile Money payment to confirm this order.
@@ -16,6 +20,13 @@
       {% endif %}
     </p>
   </div>
+
+  {% if order.can_pay %}
+  <div class="pay-again">
+    <a href="{% url 'payment_initiate' order.id %}" class="btn">Pay GH₵{{ order.total_price }} now</a>
+    <p>Already sent the money? Please don't pay again. We'll confirm it.</p>
+  </div>
+  {% endif %}
 
   {% if not order.user %}
   <p class="guest-note">

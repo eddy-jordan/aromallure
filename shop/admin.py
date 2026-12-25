@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django import forms
+from django.conf import settings
 from django.db import models
 from django.contrib import admin, messages
 from django.contrib.auth.models import User, Group
@@ -322,8 +323,23 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter     = ['status', 'payment_method', 'created_at']
     search_fields   = ['full_name', 'user__username', 'email', 'phone_number', 'payment_reference']
     inlines         = [OrderItemInline, PaymentAttemptInline]
-    readonly_fields = ['total_price', 'payment_reference', 'created_at', 'updated_at']
+    readonly_fields = ['total_price', 'payment_reference', 'created_at', 'updated_at', 'payment_link']
     actions         = [mark_as_paid]
+
+    @admin.display(description='Payment link')
+    def payment_link(self, obj):
+        """For an unpaid order, a link to copy and send to the customer. It is text
+        rather than a link so that the owner doesn't open it herself by mistake."""
+        if not obj.pk or obj.status != 'PENDING':
+            return '-'
+        if obj.user_id is None:
+            path, note = reverse('guest_order', args=[obj.pk, obj.guest_key()]), ''
+        else:
+            path, note = reverse('payment_initiate', args=[obj.pk]), ' They will be asked to log in.'
+        return format_html(
+            '<span style="user-select:all; word-break:break-all">{}</span>'
+            '<div class="help">Copy this and send it to the customer so they can pay.{}</div>',
+            settings.SITE_URL.rstrip('/') + path, note)
 
     @admin.display(description='Account', ordering='user')
     def account(self, obj):

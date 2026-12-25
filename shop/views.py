@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
@@ -7,8 +8,10 @@ from django.contrib.auth.views import redirect_to_login
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db import transaction
+from django.db.models import Q
 from django.conf import settings
 from django.http import Http404, JsonResponse
+from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from . import moolre, payments
 from .banner import banner_photos
@@ -257,7 +260,8 @@ def _add_to_cart(request, product):
 
 def cart_detail(request):
     cart = Cart(request)
-    return render(request, 'shop/cart_detail.html', {'cart': cart})
+    return render(request, 'shop/cart_detail.html',
+                  {'cart': cart, 'unpaid_orders': _unpaid_orders(request)})
 
 
 @require_POST
@@ -283,6 +287,8 @@ def cart_remove(request, product_id):
 
 # The orders a visitor placed without an account, kept in their session.
 GUEST_ORDERS_KEY = 'guest_orders'
+# How long the cart page keeps reminding them about an unpaid order.
+UNPAID_REMINDER_DAYS = 7
 
 
 def _remember_guest_order(request, order):
@@ -308,6 +314,18 @@ def _order_for(request, order_id, key=None):
     if not request.user.is_authenticated:
         return None
     raise Http404
+
+
+def _unpaid_orders(request):
+    """This visitor's recent orders that still need paying: those on their account
+    and those they placed as a guest in this browser. The cart is emptied when an
+    order is placed, so this is where they find their way back."""
+    mine = Q(user=None, pk__in=request.session.get(GUEST_ORDERS_KEY, []))
+    if request.user.is_authenticated:
+        mine |= Q(user=request.user)
+    since = timezone.now() - timedelta(days=UNPAID_REMINDER_DAYS)
+    orders = Order.objects.filter(mine, status='PENDING', created_at__gte=since).order_by('-created_at')
+    return [order for order in orders[:3] if order.can_pay]
 
 
 def checkout(request):
@@ -407,7 +425,12 @@ def payment_initiate(request, order_id):
     if order is None:
         return redirect_to_login(request.get_full_path())
 
-    if order.status == 'PAID':
+    if order.status == 'PENDING':
+        # They may be coming back to pay again: first make sure they haven't already.
+        payments.check_unconfirmed(order)
+        if order.status == 'PAID':
+            messages.success(request, f"Payment confirmed! Order #{order.id} is already paid.")
+    if not order.can_pay:
         return redirect('order_confirmation', order_id=order.id)
 
     paystack_public_key = os.environ.get('PAYSTACK_PUBLIC_KEY', '')
@@ -523,14 +546,7 @@ def moolre_return(request, order_id, key=None):
     order = _order_for(request, order_id, key)
     if order is None:
         return redirect_to_login(request.get_full_path())
-    if order.status == 'PENDING' and moolre.is_configured():
-        for attempt in order.payment_attempts.filter(status='STARTED')[:3]:
-            try:
-                if payments.confirm_attempt(attempt) == 'paid':
-                    break
-            except moolre.MoolreError:
-                continue
-        order.refresh_from_db()
+    payments.check_unconfirmed(order)
 
     if order.status == 'PAID':
         messages.success(request, f"Payment confirmed! Order #{order.id} is now paid.")

@@ -4,6 +4,14 @@
 <div class="page-container">
   <h1>Your Cart</h1>
 
+  {% for order in unpaid_orders %}
+  <div class="unpaid-order">
+    <p><strong>Order #{{ order.id }} is waiting for payment</strong>
+      <span>GH₵{{ order.total_price }}, placed {{ order.created_at|date:"M d" }}. Already sent the money? Please don't pay again.</span></p>
+    <a href="{% url 'payment_initiate' order.id %}" class="btn">Pay now</a>
+  </div>
+  {% endfor %}
+
   {% if cart.is_empty %}
     <p class="empty-state-block">Your cart is empty. <a href="{% url 'product_list' %}">Browse the collection &rarr;</a></p>
   {% else %}

@@ -459,6 +459,12 @@ class Order(models.Model):
         return f"Order #{self.pk} — {who} ({self.status})"
 
     @property
+    def can_pay(self):
+        """Still waiting for money. Not offered once a payment has arrived that the
+        owner needs to look at, so nobody pays twice."""
+        return self.status == 'PENDING' and not self.payment_attempts.filter(status='REVIEW').exists()
+
+    @property
     def contact_email(self):
         """Where to write about this order; empty if the customer gave nothing."""
         return self.email or (self.user.email if self.user else '')
