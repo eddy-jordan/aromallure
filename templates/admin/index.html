@@ -41,7 +41,7 @@
 
 <div class="maintenance-state{% if maintenance_on %} is-on{% endif %}">
   <span>{% if maintenance_on %}<strong>The shop is closed:</strong> visitors see the maintenance page.{% else %}The shop is open.{% endif %}</span>
-  <a href="/admin/shop/maintenance/">{% if maintenance_on %}Open the shop again{% else %}Maintenance page{% endif %} &rarr;</a>
+  <a href="{% url 'admin:shop_maintenance_changelist' %}">{% if maintenance_on %}Open the shop again{% else %}Maintenance page{% endif %} &rarr;</a>
 </div>
 
 <h1>Aromallure Dashboard</h1>
@@ -55,7 +55,7 @@
     <tbody>
       {% for order in bank_orders %}
       <tr>
-        <td><a href="/admin/shop/order/{{ order.id }}/change/">#{{ order.id }}</a></td>
+        <td><a href="{% url 'admin:shop_order_change' order.id %}">#{{ order.id }}</a></td>
         <td>{{ order.full_name }}</td>
         <td>{% if order.whatsapp_link %}<a href="{{ order.whatsapp_link }}" target="_blank" rel="noopener">{{ order.phone_number }}</a>{% else %}{{ order.phone_number }}{% endif %}</td>
         <td>GH₵{{ order.total_price }}</td>
@@ -113,7 +113,7 @@
       <tbody>
         {% for order in recent_orders %}
         <tr>
-          <td><a href="/admin/shop/order/{{ order.id }}/change/">#{{ order.id }}</a></td>
+          <td><a href="{% url 'admin:shop_order_change' order.id %}">#{{ order.id }}</a></td>
           <td>{{ order.full_name }}</td>
           <td>{{ order.items.count }}</td>
           <td>GH₵{{ order.total_price }}</td>
@@ -123,7 +123,7 @@
         {% endfor %}
       </tbody>
     </table>
-    <p style="margin-top:0.6rem;"><a href="/admin/shop/order/">View all orders &rarr;</a></p>
+    <p style="margin-top:0.6rem;"><a href="{% url 'admin:shop_order_changelist' %}">View all orders &rarr;</a></p>
     {% else %}
     <p style="color:#777;">No orders yet.</p>
     {% endif %}
@@ -139,7 +139,7 @@
         <tbody>
           {% for p in low_stock %}
           <tr>
-            <td><a href="/admin/shop/product/{{ p.id }}/change/">{{ p.name }}</a></td>
+            <td><a href="{% url 'admin:shop_product_change' p.id %}">{{ p.name }}</a></td>
             <td class="{% if p.stock == 0 %}alert-low{% endif %}">
               {% if p.stock == 0 %}Sold Out{% else %}{{ p.stock }} left{% endif %}
             </td>
@@ -155,10 +155,10 @@
     <div class="dash-section">
       <h2>Quick Links</h2>
       <div style="display:flex; flex-direction:column; gap:0.5rem;">
-        <a href="/admin/shop/product/add/">+ Add New Product</a>
-        <a href="/admin/shop/order/?status__exact=PENDING">View Pending Orders</a>
-        <a href="/admin/shop/order/?status__exact=PAID">View Paid Orders</a>
-        <a href="/admin/auth/user/">Manage Customers</a>
+        <a href="{% url 'admin:shop_product_add' %}">+ Add New Product</a>
+        <a href="{% url 'admin:shop_order_changelist' %}?status__exact=PENDING">View Pending Orders</a>
+        <a href="{% url 'admin:shop_order_changelist' %}?status__exact=PAID">View Paid Orders</a>
+        <a href="{% url 'admin:auth_user_changelist' %}">Manage Customers</a>
         <a href="/" target="_blank">View Live Store ↗</a>
       </div>
     </div>

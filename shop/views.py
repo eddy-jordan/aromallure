@@ -2,7 +2,6 @@ import logging
 from datetime import timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
@@ -541,8 +540,11 @@ def choose_bank(request, order_id):
     return HttpResponse(status=204)
 
 
-@staff_member_required
 def maintenance_preview(request):
+    # "Not found" rather than a login page: that would show a stranger where the
+    # admin lives.
+    if not request.user.is_staff:
+        raise Http404
     return maintenance_response(status=200)
 
 

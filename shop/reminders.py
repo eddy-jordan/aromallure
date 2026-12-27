@@ -14,6 +14,7 @@ import threading
 
 import resend
 from django.conf import settings
+from django.urls import reverse
 from django.core.cache import cache
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
@@ -77,7 +78,7 @@ def compose(subscription, due, days_left):
     lines += ['', 'If it has already been paid, you can ignore this email.']
     site = getattr(settings, 'SITE_URL', '').rstrip('/')
     if site:
-        lines += ['', f'Manage these reminders: {site}/admin/shop/subscription/']
+        lines += ['', f'Manage these reminders: {site}{reverse("aromallure_admin:shop_subscription_changelist")}']
     return f'Payment due {when}: {subscription.name} ({due.day} {due:%B %Y})', '\n'.join(lines)
 
 

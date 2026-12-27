@@ -7,7 +7,7 @@ from .reminders import check_in_background
 # Still open while the shop is closed: the admin, files, and what a customer who
 # had already started paying needs (Moolre's notice, and the way back to their order).
 OPEN_DURING_MAINTENANCE = (
-    '/admin', '/static/', '/media/', '/robots.txt', '/orders/',
+    '/static/', '/media/', '/robots.txt', '/orders/',
     '/payments/moolre/callback/', '/payments/moolre/return/',
     '/payment/webhook/', '/payment/callback/',
 )
@@ -34,7 +34,9 @@ class MaintenanceMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if not request.path.startswith(OPEN_DURING_MAINTENANCE):
+        admin = f'/{settings.ADMIN_PATH}'
+        is_admin = request.path == admin or request.path.startswith(admin + '/')
+        if not is_admin and not request.path.startswith(OPEN_DURING_MAINTENANCE):
             page = Maintenance.current()
             if page and page.is_on:
                 if not request.user.is_staff:

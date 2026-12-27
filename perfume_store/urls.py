@@ -22,7 +22,7 @@ from django.views.generic import RedirectView, TemplateView
 from shop.admin_site import aromallure_admin
 
 urlpatterns = [
-    path('admin/', aromallure_admin.urls),
+    path(f'{settings.ADMIN_PATH}/', aromallure_admin.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('robots.txt', TemplateView.as_view(
         template_name='robots.txt',

@@ -256,6 +256,11 @@ LOGIN_REDIRECT_URL = 'product_list'
 LOGOUT_REDIRECT_URL = 'product_list'
 LOGIN_URL = 'login'
 
+# Where the admin dashboard lives: aromallure.store/<ADMIN_PATH>/. Set ADMIN_PATH
+# in Render to a word only the owners know, so bots can't find the login page.
+# It stays out of the code on purpose.
+ADMIN_PATH = os.environ.get('ADMIN_PATH', '').strip().strip('/') or 'admin'
+
 # Store branding — change this one line to rename the store everywhere
 SITE_NAME = 'Aromallure'
 

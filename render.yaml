@@ -22,6 +22,9 @@ services:
         value: "Aromallure <hello@aromallure.store>"
       - key: ORDER_ALERT_EMAILS
         sync: false
+      # The secret word for the admin address; 'admin' if left out.
+      - key: ADMIN_PATH
+        sync: false
       - key: CLOUDINARY_URL
         sync: false
       - key: PAYSTACK_PUBLIC_KEY
