@@ -3324,3 +3324,22 @@ a.card-add-btn:hover { text-decoration: none; }
   background: #8e2f28; color: #fff;
 }
 .maintenance-note a { color: #fff; text-decoration: underline; }
+
+/* ── Delivery or pickup ─────────────────────────────────── */
+.fulfilment { border: none; margin: 0 0 1.4rem; padding: 0; min-width: 0; }
+.fulfilment legend { margin-bottom: 0.6rem; font-size: 1.05rem; font-weight: 600; color: var(--cream); }
+.fulfilment-option {
+  display: flex; align-items: flex-start; gap: 0.8rem; margin: 0 0 0.6rem; padding: 0.9rem 1rem;
+  border: 1px solid var(--gold-soft); border-radius: 12px; cursor: pointer;
+  text-transform: none; letter-spacing: normal;
+}
+.fulfilment-option input { width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; flex: none; accent-color: var(--gold); }
+.fulfilment-option strong { display: block; font-size: 1rem; color: var(--cream); }
+.fulfilment-option small { display: block; margin-top: 0.15rem; font-size: 0.84rem; color: var(--muted); }
+.fulfilment-option:has(input:checked) { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.12); }
+.summary-fulfilment { margin: 0.9rem 0 0; font-size: 0.86rem; color: var(--muted); overflow-wrap: anywhere; }
+.pickup-box { margin: 0 0 1.4rem; padding: 1.2rem; border: 1px solid var(--gold); border-radius: 12px; }
+.pickup-box h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+.pickup-box p { margin: 0 0 0.9rem; font-size: 0.9rem; color: var(--muted); }
+.pickup-box .whatsapp-confirm-btn { margin: 0; }
+.pickup-box .pickup-note { margin: 0.6rem 0 0; font-size: 0.82rem; }

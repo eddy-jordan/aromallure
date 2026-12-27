@@ -1,4 +1,5 @@
 import re
+from urllib.parse import quote
 from django.core.exceptions import ValidationError
 from django.utils.crypto import salted_hmac
 from django.db import models
@@ -434,6 +435,11 @@ class Order(models.Model):
         ('CASH', 'Cash on Delivery'),
     ]
 
+    FULFILMENT_CHOICES = [
+        ('DELIVERY', 'Delivery'),
+        ('PICKUP', 'Pickup'),
+    ]
+
     # Empty for a guest: nobody has to sign up to buy.
     user             = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders',
                                          null=True, blank=True)
@@ -441,7 +447,10 @@ class Order(models.Model):
     email            = models.EmailField(blank=True, default='', db_default='',
                                          help_text='For the order confirmation.')
     full_name        = models.CharField(max_length=150)
-    shipping_address = models.TextField()
+    # db_default: as with email above. Orders from before this were all deliveries.
+    fulfilment       = models.CharField('Delivery or pickup', max_length=8, choices=FULFILMENT_CHOICES,
+                                        default='DELIVERY', db_default='DELIVERY')
+    shipping_address = models.TextField(blank=True)    # empty for a pickup
     phone_number     = models.CharField(max_length=30)
     status           = models.CharField(max_length=12, choices=STATUS_CHOICES, default='PENDING')
     payment_method   = models.CharField(max_length=10, choices=PAYMENT_METHOD_CHOICES, default='MOMO')
@@ -472,6 +481,16 @@ class Order(models.Model):
         elif len(digits) == 9:
             digits = '233' + digits
         return f'https://wa.me/{digits}' if 11 <= len(digits) <= 15 else ''
+
+    @property
+    def pickup_chat_link(self):
+        """For a paid pickup order: a WhatsApp chat with the shop, the order already
+        typed in, to agree when and where to collect it. Empty otherwise."""
+        if self.fulfilment != 'PICKUP' or self.status != 'PAID':
+            return ''
+        text = (f"Hi Aromallure, I've paid for Order #{self.pk} and I'd like to pick it up. "
+                f"My name is {self.full_name}. What time can I come, and where?")
+        return f'https://wa.me/233505519010?text={quote(text)}'
 
     @property
     def can_pay(self):

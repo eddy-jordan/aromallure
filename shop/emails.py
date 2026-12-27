@@ -112,7 +112,8 @@ def send_owner_alert(order, kind):
             order.full_name,
             order.phone_number,
             *([f'Chat on WhatsApp: {order.whatsapp_link}'] if kind == 'bank' and order.whatsapp_link else []),
-            order.shipping_address,
+            'PICKUP: they will collect it' if order.fulfilment == 'PICKUP'
+            else f'DELIVERY to: {order.shipping_address}',
             *([order.contact_email] if order.contact_email else []),
             *([] if order.user_id else ['(Bought as a guest, without an account.)']),
             *(['', f'Open the order: {link}'] if link else []),
@@ -122,7 +123,7 @@ def send_owner_alert(order, kind):
         resend.Emails.send({
             'from': settings.DEFAULT_FROM_EMAIL,
             'to': recipients,
-            'subject': f'{label}: order #{order.pk} · GH₵{order.total_price}',
+            'subject': f'{label}: order #{order.pk} · GH₵{order.total_price} · {order.get_fulfilment_display()}',
             'text': body,
         })
     except Exception:

@@ -319,9 +319,9 @@ class PaymentAttemptInline(admin.TabularInline):
 
 
 class OrderAdmin(admin.ModelAdmin):
-    list_display    = ['id', 'account', 'full_name', 'status', 'payment_method',
+    list_display    = ['id', 'account', 'full_name', 'status', 'fulfilment', 'payment_method',
                        'payment_reference', 'total_price', 'created_at']
-    list_filter     = ['status', 'payment_method', 'created_at']
+    list_filter     = ['status', 'fulfilment', 'payment_method', 'created_at']
     search_fields   = ['full_name', 'user__username', 'email', 'phone_number', 'payment_reference']
     inlines         = [OrderItemInline, PaymentAttemptInline]
     readonly_fields = ['total_price', 'payment_reference', 'created_at', 'updated_at', 'payment_link']

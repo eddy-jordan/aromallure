@@ -441,8 +441,9 @@ def payment_initiate(request, order_id):
 
     from django.conf import settings as django_settings
     # Already typed into WhatsApp for someone paying from a bank account.
+    how = "I'll pick it up." if order.fulfilment == 'PICKUP' else "It's for delivery."
     bank_message = (f"Hi Aromallure, I'd like to pay for Order #{order.id} "
-                    f"(GH₵{order.total_price}) by bank transfer. My name is {order.full_name}.")
+                    f"(GH₵{order.total_price}) by bank transfer. My name is {order.full_name}. {how}")
     context = {
         'order': order,
         'bank_message': bank_message,

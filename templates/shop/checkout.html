@@ -13,7 +13,20 @@
         <span>Have an account? <a href="{% url 'login' %}?next={% url 'checkout' %}">Log in</a></span>
       </p>
       {% endif %}
-      <h3 class="label-small">Shipping Details</h3>
+      <fieldset class="fulfilment">
+        <legend>How will you get your order?</legend>
+        <label class="fulfilment-option">
+          <input type="radio" name="fulfilment" value="DELIVERY" required{% if form.fulfilment.value == 'DELIVERY' %} checked{% endif %}>
+          <span><strong>Delivery</strong><small>We bring it to you.</small></span>
+        </label>
+        <label class="fulfilment-option">
+          <input type="radio" name="fulfilment" value="PICKUP"{% if form.fulfilment.value == 'PICKUP' %} checked{% endif %}>
+          <span><strong>Pickup</strong><small>After paying, message us on WhatsApp for the time and place.</small></span>
+        </label>
+        {{ form.fulfilment.errors }}
+      </fieldset>
+
+      <h3 class="label-small">Your Details</h3>
 
       <div class="form-group">
         <label for="{{ form.full_name.id_for_label }}">Full Name</label>
@@ -26,8 +39,8 @@
         <span class="helptext">We'll send your order confirmation here.</span>
         {{ form.email.errors }}
       </div>
-      <div class="form-group">
-        <label for="{{ form.shipping_address.id_for_label }}">Shipping Address</label>
+      <div class="form-group" data-delivery-only>
+        <label for="{{ form.shipping_address.id_for_label }}">Delivery Address</label>
         {{ form.shipping_address }}
         {{ form.shipping_address.errors }}
       </div>
@@ -56,4 +69,20 @@
     </div>
   </div>
 </div>
+<script>
+  // A pickup needs no address: hide the box, and only insist on it for delivery.
+  (function () {
+    var group = document.querySelector('[data-delivery-only]');
+    var address = group.querySelector('textarea');
+    var choices = document.querySelectorAll('input[name="fulfilment"]');
+    function show() {
+      var picked = document.querySelector('input[name="fulfilment"]:checked');
+      var pickup = !!picked && picked.value === 'PICKUP';
+      group.hidden = pickup;
+      address.required = !pickup;
+    }
+    Array.prototype.forEach.call(choices, function (c) { c.addEventListener('change', show); });
+    show();
+  })();
+</script>
 {% endblock %}

@@ -29,12 +29,15 @@
         <p style="font-size:0.9rem; margin:1.5rem 0 0;"><a href="{{ order_url }}" style="color:#C9A227;">View your order</a></p>
         {% endif %}
 
+        {% if order.pickup_chat_link %}
+        <p style="margin:1.5rem 0 0;"><a href="{{ order.pickup_chat_link }}" style="display:inline-block; background:#25D366; color:#0b2e17; font-weight:bold; text-decoration:none; padding:0.8rem 1.2rem; border-radius:8px;">Arrange your pickup on WhatsApp</a></p>
+        {% endif %}
         <p style="color:#A89A82; font-size:0.8rem; margin-top:2rem;">
-          Shipping to: {{ order.full_name }}, {{ order.shipping_address }}, {{ order.phone_number }}
+          {% if order.fulfilment == 'PICKUP' %}Pickup: {{ order.full_name }}, {{ order.phone_number }}{% else %}Delivering to: {{ order.full_name }}, {{ order.shipping_address }}, {{ order.phone_number }}{% endif %}
         </p>
         <p style="color:#A89A82; font-size:0.75rem; margin-top:1.5rem;">
           Your order will be processed once payment is confirmed.
-          We will notify you once your order has been shipped.
+          {% if order.fulfilment != 'PICKUP' %}We will notify you once your order has been shipped.{% endif %}
         </p>
       </td>
     </tr>

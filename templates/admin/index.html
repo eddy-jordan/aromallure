@@ -107,6 +107,7 @@
           <th>Items</th>
           <th>Total</th>
           <th>Status</th>
+          <th>Get it by</th>
           <th>Date</th>
         </tr>
       </thead>
@@ -118,6 +119,7 @@
           <td>{{ order.items.count }}</td>
           <td>GH₵{{ order.total_price }}</td>
           <td><span class="badge badge-{{ order.status|lower }}">{{ order.get_status_display }}</span></td>
+          <td>{{ order.get_fulfilment_display }}</td>
           <td>{{ order.created_at|date:"M d, H:i" }}</td>
         </tr>
         {% endfor %}

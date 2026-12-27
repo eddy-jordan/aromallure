@@ -11,15 +11,21 @@ ITEMS
 {% endfor %}
 TOTAL: GH₵{{ order.total_price }}
 
-SHIPPING TO
------------
+{% if order.fulfilment == 'PICKUP' %}PICKUP
+------
+{{ order.full_name }}
+{{ order.phone_number }}
+{% if order.pickup_chat_link %}Message us on WhatsApp to arrange your pickup time:
+{{ order.pickup_chat_link }}
+{% endif %}{% else %}DELIVERING TO
+-------------
 {{ order.full_name }}
 {{ order.shipping_address }}
 {{ order.phone_number }}
-
+{% endif %}
 {% if order_url %}View your order: {{ order_url }}
 
 {% endif %}Your order will be processed once payment is confirmed.
-We will notify you when your order has been shipped.
-
+{% if order.fulfilment != 'PICKUP' %}We will notify you when your order has been shipped.
+{% endif %}
 Thank you for shopping with {{ store_name }}.

@@ -16,10 +16,20 @@
       {% elif order.status == 'PENDING' %}
         <span style="color:var(--muted); font-size:0.85rem;">
           Please complete your payment to confirm this order.
+          {% if order.fulfilment == 'PICKUP' %}Once it is confirmed, you can arrange your pickup on WhatsApp from this page.{% endif %}
         </span>
       {% endif %}
     </p>
   </div>
+
+  {% if order.pickup_chat_link %}
+  <div class="pickup-box">
+    <h2>Now arrange your pickup</h2>
+    <p>Message us on WhatsApp for the time and place to collect your order.</p>
+    <a class="btn whatsapp-confirm-btn" href="{{ order.pickup_chat_link }}" target="_blank" rel="noopener noreferrer">Arrange pickup on WhatsApp</a>
+    <p class="pickup-note">Your order number is already typed. Just press send.</p>
+  </div>
+  {% endif %}
 
   {% if order.can_pay %}
   <div class="pay-again">
@@ -50,8 +60,13 @@
   </div>
 
   <div class="order-summary">
-    <h3 class="label-small">Shipping To</h3>
+    {% if order.fulfilment == 'PICKUP' %}
+    <h3 class="label-small">Pickup</h3>
+    <p>{{ order.full_name }}<br>{{ order.phone_number }}</p>
+    {% else %}
+    <h3 class="label-small">Delivering To</h3>
     <p>{{ order.full_name }}<br>{{ order.shipping_address|linebreaksbr }}<br>{{ order.phone_number }}</p>
+    {% endif %}
   </div>
 
   {% if order.payment_reference %}

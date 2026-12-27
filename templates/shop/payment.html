@@ -21,6 +21,7 @@
         <span>Total</span>
         <span>GH₵{{ order.total_price }}</span>
       </div>
+      <p class="summary-fulfilment">{% if order.fulfilment == 'PICKUP' %}<strong>Pickup.</strong> Arrange the time on WhatsApp after paying.{% else %}<strong>Delivery</strong> to {{ order.shipping_address }}{% endif %}</p>
     </div>
 
     <div class="payment-panel">
