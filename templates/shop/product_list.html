@@ -24,7 +24,7 @@
   </div>
 </section>
 {% else %}
-<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_photos %} hero--photo{% endif %}{% if season == 'christmas' %} hero--christmas{% elif season == 'newyear' %} hero--newyear{% endif %}">
+<section class="hero{% if not is_home %} hero--instant{% endif %}{% if banner_photos %} hero--photo{% endif %}{% if season == 'christmas' %} hero--christmas{% elif season == 'newyear' %} hero--newyear{% elif season == 'valentine' %} hero--valentine{% endif %}">
   {% if banner_photos %}{% include 'shop/_banner_photos.html' %}{% endif %}
   <div class="hero-inner">
     <div class="hero-copy">
@@ -36,6 +36,10 @@
     <span class="label-small">A fresh start</span>
     <h1 class="hero-title hero-title--script">Happy New Year</h1>
     <p class="hero-sub">Begin the year with a scent that is unmistakably yours.</p>
+    {% elif season == 'valentine' %}
+    <span class="label-small">The season of love</span>
+    <h1 class="hero-title hero-title--script">Love Is in the Air</h1>
+    <p class="hero-sub">Give a scent they’ll remember you by, or fall for one yourself.</p>
     {% else %}
     <span class="label-small">Est. 2022 &nbsp;&middot;&nbsp; Kwabenya, Accra</span>
     <h1 class="hero-title">Fragrance, Bottled Deliberately</h1>

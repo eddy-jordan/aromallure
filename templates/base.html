@@ -62,7 +62,7 @@
     <span class="lux-glow lux-glow--bottom"></span>
     <span class="lux-mirror"></span>
     <span class="lux-sweep"></span>
-    {% if season == 'christmas' %}<span class="lux-snow" data-snow></span>{% elif season == 'newyear' %}<span class="lux-snow lux-confetti" data-confetti></span>{% endif %}
+    {% if season == 'christmas' %}<span class="lux-snow" data-snow></span>{% elif season == 'newyear' %}<span class="lux-snow lux-confetti" data-confetti></span>{% elif season == 'valentine' %}<span class="lux-snow lux-petals" data-petals></span>{% endif %}
   </div>
 
   {% if is_home %}
@@ -95,6 +95,13 @@
       <span class="entrance-sale-rule"></span>
       <span class="entrance-sale-when">Here’s to a beautiful year</span>
     </div>
+    {% elif season == 'valentine' %}
+    <div class="entrance-sale">
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-name entrance-sale-name--script">With Love</span>
+      <span class="entrance-sale-rule"></span>
+      <span class="entrance-sale-when">Happy Valentine’s</span>
+    </div>
     {% endif %}
   </div>
   {% endif %}
@@ -108,8 +115,8 @@
     {% include 'shop/_bf_countdown.html' with compact=True %}
   </div>
   {% else %}
-  <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% elif season == 'newyear' %} announce-strip--newyear{% endif %}">
-    <em><strong>{% if season == 'christmas' %}Season’s Greetings &middot; {% elif season == 'newyear' %}Happy New Year &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
+  <div class="announce-strip{% if season == 'christmas' %} announce-strip--christmas{% elif season == 'newyear' %} announce-strip--newyear{% elif season == 'valentine' %} announce-strip--valentine{% endif %}">
+    <em><strong>{% if season == 'christmas' %}Season’s Greetings &middot; {% elif season == 'newyear' %}Happy New Year &middot; {% elif season == 'valentine' %}Happy Valentine’s &middot; {% endif %}Premium fragrances delivered worldwide</strong></em>
   </div>
   {% endif %}
 
@@ -794,6 +801,31 @@
       flake.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
       flake.style.setProperty('--x', Math.round(Math.random() * 120 - 60) + 'px');
       layer.appendChild(flake);
+    }
+  })();
+</script>
+{% endif %}
+{% if season == 'valentine' %}
+<script>
+  // Rose petals drifting down behind the page for the Valentine's look (only
+  // transform is animated). Skipped for visitors who ask for reduced motion.
+  (function () {
+    var layer = document.querySelector('[data-petals]');
+    if (!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var colours = ['#C2244C', '#E0607E', '#F2A0B2', '#9E1B3C', '#F7C4CF'];
+    var count = window.innerWidth < 640 ? 16 : 30;
+    for (var i = 0; i < count; i++) {
+      var petal = document.createElement('i');
+      var seconds = 14 + Math.random() * 14;
+      petal.style.setProperty('--l', (Math.random() * 100).toFixed(1) + '%');
+      petal.style.setProperty('--s', (9 + Math.random() * 9).toFixed(1) + 'px');
+      petal.style.setProperty('--o', (0.45 + Math.random() * 0.4).toFixed(2));
+      petal.style.setProperty('--c', colours[Math.floor(Math.random() * colours.length)]);
+      petal.style.setProperty('--d', seconds.toFixed(1) + 's');
+      petal.style.setProperty('--delay', (-Math.random() * seconds).toFixed(1) + 's');
+      petal.style.setProperty('--x', Math.round(Math.random() * 180 - 90) + 'px');
+      petal.style.setProperty('--r', Math.round(Math.random() * 540 - 270) + 'deg');
+      layer.appendChild(petal);
     }
   })();
 </script>
